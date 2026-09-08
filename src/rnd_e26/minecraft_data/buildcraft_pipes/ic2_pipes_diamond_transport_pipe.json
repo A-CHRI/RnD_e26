@@ -1,0 +1,18 @@
+{
+  "id": "diamond_transport_pipe",
+  "name": "Diamond Transport Pipe",
+  "mod": "BuildCraft",
+  "type": "item_transport",
+  "role": "sorting_filter",
+  "item_travel_speed_blocks_per_tick": 0.01,
+  "filter_colors": [
+    "white",
+    "green",
+    "yellow",
+    "blue",
+    "red",
+    "black"
+  ],
+  "slots_per_color": 9,
+  "behavior": "Routes items matching configured filter slots to corresponding colored sides. Non-filtered items exit through unassigned colored sides."
+}

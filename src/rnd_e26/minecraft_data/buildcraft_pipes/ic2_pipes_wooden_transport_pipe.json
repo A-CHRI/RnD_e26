@@ -1,0 +1,28 @@
+{
+  "id": "wooden_transport_pipe",
+  "name": "Wooden Transport Pipe",
+  "mod": "BuildCraft",
+  "type": "item_transport",
+  "role": "extraction",
+  "requires_engine": true,
+  "engine_extraction_rates_items_per_stroke": {
+    "redstone_engine": {
+      "blue": "1 item / 5s",
+      "green": "1 item / 2.5s",
+      "orange_red": "1 item / 1.25s"
+    },
+    "steam_engine": "4-16 items / stroke",
+    "combustion_engine": "32-64 items / stroke",
+    "autarchic_gate": "1-8 items / pulse depending on pulse frequency"
+  },
+  "item_travel_speed_blocks_per_tick": 0.01,
+  "connects_to": [
+    "stone_transport_pipe",
+    "cobblestone_transport_pipe",
+    "iron_transport_pipe",
+    "gold_transport_pipe",
+    "diamond_transport_pipe",
+    "inventories"
+  ],
+  "behavior": "Extracts items from adjacent inventories when powered by an engine or gate pulse. Does not extract from pipes."
+}

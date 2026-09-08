@@ -1,0 +1,20 @@
+{
+  "id": "stone_transport_pipe",
+  "name": "Stone Transport Pipe",
+  "mod": "BuildCraft",
+  "type": "item_transport",
+  "role": "conduit",
+  "friction_loss": "low (slightly faster than cobblestone)",
+  "item_travel_speed_blocks_per_tick": 0.0125,
+  "connects_to": [
+    "wooden_transport_pipe",
+    "iron_transport_pipe",
+    "gold_transport_pipe",
+    "diamond_transport_pipe",
+    "inventories"
+  ],
+  "does_not_connect_to": [
+    "cobblestone_transport_pipe"
+  ],
+  "behavior": "Standard conduit pipe. Often placed alternating with Cobblestone Pipes to prevent unwanted cross-talk/parallel line merging."
+}

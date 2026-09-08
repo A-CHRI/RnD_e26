@@ -1,0 +1,33 @@
+{
+  "id": "mass_fabricator",
+  "name": "Mass Fabricator",
+  "mod": "IndustrialCraft 2",
+  "tier": 3,
+  "max_input_voltage": 512,
+  "voltage_tier": "High Voltage (HV)",
+  "internal_energy_buffer_eu": 1000000,
+  "base_specs": {
+    "eu_per_matter_without_scrap": 1000000,
+    "eu_per_matter_with_scrap": 166666,
+    "scrap_amplifier_value_eu": 45000,
+    "scrap_consumption_per_matter": 34
+  },
+  "supported_upgrades": [
+    "Transformer Upgrade",
+    "Energy Storage Upgrade"
+  ],
+  "inventory": {
+    "input_slots": 1,
+    "output_slots": 1,
+    "upgrade_slots": 4
+  },
+  "piping_sidedness": {
+    "input": [
+      "top",
+      "sides"
+    ],
+    "output": [
+      "bottom"
+    ]
+  }
+}

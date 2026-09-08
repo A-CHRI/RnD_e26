@@ -1,0 +1,51 @@
+{
+  "id": "recycler",
+  "name": "Recycler",
+  "mod": "IndustrialCraft 2",
+  "tier": 1,
+  "max_input_voltage": 32,
+  "voltage_tier": "Low Voltage (LV)",
+  "internal_energy_buffer_eu": 1000,
+  "base_specs": {
+    "duration_ticks": 45,
+    "duration_seconds": 2.25,
+    "eu_per_tick": 1,
+    "total_eu_per_op": 45
+  },
+  "overclocker_support": true,
+  "overclocker_formulas": {
+    "duration_ticks": "int(base_ticks * (0.7 ** n))",
+    "eu_per_tick": "base_eu_per_tick * (1.6 ** n)",
+    "total_eu_per_op": "duration_ticks * eu_per_tick"
+  },
+  "output_probability": {
+    "scrap": 0.125,
+    "nothing": 0.875
+  },
+  "blacklisted_items": [
+    "glass_pane",
+    "stick",
+    "snowball",
+    "scaffold"
+  ],
+  "supported_upgrades": [
+    "Overclocker Upgrade",
+    "Transformer Upgrade",
+    "Energy Storage Upgrade"
+  ],
+  "inventory": {
+    "input_slots": 1,
+    "output_slots": 1,
+    "upgrade_slots": 4,
+    "charge_slots": 1
+  },
+  "piping_sidedness": {
+    "input": [
+      "top"
+    ],
+    "output": [
+      "bottom",
+      "sides"
+    ]
+  }
+}
