@@ -7,7 +7,9 @@ authors = [
     { name = "losmobilos3", email = "losmobilos3@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.3",
+]
 
 [project.scripts]
 rnd-e26 = "rnd_e26:main"
