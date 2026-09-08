@@ -1,5 +1,5 @@
 [project]
-name = "rnd-e26"
+name = "rnd_e26"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-rnd-e26 = "rnd_e26:main"
+rnd_e26 = "rnd_e26:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
