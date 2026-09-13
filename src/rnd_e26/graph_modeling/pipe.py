@@ -98,21 +98,13 @@ class Pipe(Edge):
 
         # 2. Try to deliver to target
         accepted = False
-        if hasattr(tgt, "can_accept_input"):
-            if tgt.can_accept_input(item_candidate):
-                tgt.add_input(item_candidate)
-                accepted = True
-        elif hasattr(tgt, "can_accept"):
-            if tgt.can_accept(item_candidate):
-                tgt.add_item(item_candidate)
-                accepted = True
+        if tgt.can_accept_input(item_candidate):
+            tgt.add_input(item_candidate)
+            accepted = True
 
         # 3. Consume from source if delivered and not an infinite source
         if accepted:
-            if isinstance(src, Chest) and src.is_source:
-                pass  # Infinite source does not deplete
-            else:
-                src_slot.take(1)
+            src_slot.take(1)
             return True
 
         return False
