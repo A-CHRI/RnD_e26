@@ -7,6 +7,7 @@ from .item_slot import ItemSlot
 from .machine import Machine, Recipe
 from .pipe import Pipe
 from .system import System
+from .visualization import draw_system
 
 __all__ = [
     "Node",
@@ -19,4 +20,5 @@ __all__ = [
     "Recipe",
     "Pipe",
     "System",
+    "draw_system",
 ]

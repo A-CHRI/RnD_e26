@@ -179,3 +179,49 @@ class System(Graph):
             f"System(machines={len(self.machines)}, "
             f"chests={len(self.chests)}, pipes={len(self.pipes)})"
         )
+
+    # ------------------------------------------------------------------
+    # Visualization
+    # ------------------------------------------------------------------
+
+    def illustrate(
+        self,
+        save_path: str | Any = None,
+        show: bool = True,
+        ax: Any = None,
+        figsize: tuple[float, float] = (13, 7),
+        title: str | None = None,
+        layout: str = "auto",
+        node_details: bool = True,
+    ) -> Any:
+        """Illustrate the system graph using matplotlib.
+
+        Args:
+            save_path: Optional file path to save the rendered figure.
+            show: Whether to call ``plt.show()``. Defaults to True.
+            ax: Optional existing matplotlib Axes to draw onto.
+            figsize: Figure size when creating a new plot.
+            title: Optional custom plot title.
+            layout: Layout algorithm: "auto", "hierarchical", "spring", or "circular".
+            node_details: Whether to display operational details in node boxes.
+
+        Returns:
+            The matplotlib Axes containing the illustration.
+        """
+        from .visualization import draw_system
+
+        return draw_system(
+            self,
+            save_path=save_path,
+            show=show,
+            ax=ax,
+            figsize=figsize,
+            title=title,
+            layout=layout,
+            node_details=node_details,
+        )
+
+    # Convenience aliases
+    visualize = illustrate
+    plot = illustrate
+    draw = illustrate
