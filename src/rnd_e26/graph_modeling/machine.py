@@ -9,6 +9,7 @@ from typing import Any
 
 from .base_graph.node import Node
 from .item import Item
+from .item_slot import ItemSlot
 
 # Directory containing the machine JSON data files.
 _DATA_DIR = Path(__file__).resolve().parent.parent / "minecraft_data" / "ic2_machines"
@@ -41,8 +42,11 @@ class Machine(Node):
     provided.
 
     Attributes:
+        duration_ticks: Ticks required to process one recipe.
         recipes: List of ``Recipe`` objects.
         inventory: Dict describing available slots.
+        input_buffer: Items waiting to be processed.
+        output_buffer: Processed items waiting to be transported.
         raw: The full raw JSON dict (for any fields not surfaced above).
     """
 
@@ -59,7 +63,18 @@ class Machine(Node):
 
         super().__init__(id=id, label=data["name"])
 
+        self.duration_ticks: int = data.get("base_specs", {}).get("duration_ticks", 200)
         self.inventory: dict[str, Any] = data.get("inventory", {})
+        self.num_input_slots: int = self.inventory.get("input_slots", 1)
+        self.num_output_slots: int = self.inventory.get("output_slots", 1)
+        self.num_upgrade_slots: int = self.inventory.get("upgrade_slots", 0)
+        self.num_charge_slots: int = self.inventory.get("charge_slots", 0)
+
+        # Inventory slots as ItemSlot instances
+        self.input_slots: list[ItemSlot] = [ItemSlot() for _ in range(self.num_input_slots)]
+        self.output_slots: list[ItemSlot] = [ItemSlot() for _ in range(self.num_output_slots)]
+        self.upgrade_slots: list[ItemSlot] = [ItemSlot() for _ in range(self.num_upgrade_slots)]
+        self.charge_slots: list[ItemSlot] = [ItemSlot() for _ in range(self.num_charge_slots)]
 
         # Parse recipes
         self.recipes: list[Recipe] = []
@@ -71,8 +86,165 @@ class Machine(Node):
         # Keep the full raw dict for any extra / machine-specific fields.
         self.raw: dict[str, Any] = data
 
+        # Simulation state
+        self._processing_ticks_remaining: int = 0
+        self._current_recipe: Recipe | None = None
+
+    @property
+    def input_buffer(self) -> list[Item]:
+        """All non-empty Item stacks in input slots."""
+        return [slot.item for slot in self.input_slots if not slot.is_empty and slot.item is not None]
+
+    @property
+    def output_buffer(self) -> list[Item]:
+        """All non-empty Item stacks in output slots."""
+        return [slot.item for slot in self.output_slots if not slot.is_empty and slot.item is not None]
+
     def __repr__(self) -> str:
         return f"Machine(id={self.id!r}, label={self.label!r})"
+
+    # ------------------------------------------------------------------
+    # Buffer & Slot Management
+    # ------------------------------------------------------------------
+
+    def can_accept_input(self, item: Item) -> bool:
+        """Check if any input slot can accept this item."""
+        return any(slot.can_accept(item) for slot in self.input_slots)
+
+    def add_input(self, item: Item) -> int:
+        """Add as much of item as possible into input slots.
+
+        Returns the number of items successfully added.
+        """
+        initial_amount = item.amount
+
+        # 1. Stack into matching non-empty slots
+        for slot in self.input_slots:
+            if not slot.is_empty and slot.item is not None and slot.item.id == item.id:
+                slot.add(item)
+                if item.amount <= 0:
+                    return initial_amount
+
+        # 2. Place into empty slots
+        for slot in self.input_slots:
+            if slot.is_empty:
+                slot.add(item)
+                if item.amount <= 0:
+                    return initial_amount
+
+        return initial_amount - item.amount
+
+    def can_accept_outputs(self, outputs: list[Item]) -> bool:
+        """Check if all items in outputs can fit into output_slots."""
+        virtual_slots = [
+            {"id": slot.item.id, "amount": slot.item.amount, "max_amount": slot.item.max_amount}
+            if not slot.is_empty and slot.item is not None else None
+            for slot in self.output_slots
+        ]
+        for out in outputs:
+            remaining = out.amount
+            # First try matching non-empty
+            for vs in virtual_slots:
+                if vs is not None and vs["id"] == out.id and vs["amount"] < vs["max_amount"]:
+                    take = min(remaining, vs["max_amount"] - vs["amount"])
+                    vs["amount"] += take
+                    remaining -= take
+                    if remaining == 0:
+                        break
+            # Next try empty slots
+            if remaining > 0:
+                for i, vs in enumerate(virtual_slots):
+                    if vs is None:
+                        take = min(remaining, out.max_amount)
+                        virtual_slots[i] = {"id": out.id, "amount": take, "max_amount": out.max_amount}
+                        remaining -= take
+                        if remaining == 0:
+                            break
+            if remaining > 0:
+                return False
+        return True
+
+    def add_output(self, item: Item) -> int:
+        """Add as much of item as possible into output slots.
+
+        Returns the number of items successfully added.
+        """
+        initial_amount = item.amount
+
+        # 1. Stack into matching non-empty slots
+        for slot in self.output_slots:
+            if not slot.is_empty and slot.item is not None and slot.item.id == item.id:
+                slot.add(item)
+                if item.amount <= 0:
+                    return initial_amount
+
+        # 2. Place into empty slots
+        for slot in self.output_slots:
+            if slot.is_empty:
+                slot.add(item)
+                if item.amount <= 0:
+                    return initial_amount
+
+        return initial_amount - item.amount
+
+    # ------------------------------------------------------------------
+    # Simulation
+    # ------------------------------------------------------------------
+
+    def tick(self) -> None:
+        """Advance this machine by one tick.
+
+        1. If currently processing, decrement the timer. When it
+           reaches zero, the recipe outputs are placed in
+           ``output_slots`` if they have space. If full, the
+           machine stalls until space is cleared.
+        2. If idle, try to match a recipe from ``input_slots`` and
+           start processing.
+        """
+        # Complete current work
+        if self._processing_ticks_remaining > 0:
+            self._processing_ticks_remaining -= 1
+
+        if self._processing_ticks_remaining == 0 and self._current_recipe is not None:
+            if self.can_accept_outputs(self._current_recipe.outputs):
+                for item in self._current_recipe.outputs:
+                    self.add_output(Item(item.id, item.amount, getattr(item, "max_amount", 64)))
+                self._current_recipe = None
+
+        # Start new work if idle
+        if self._processing_ticks_remaining == 0 and self._current_recipe is None:
+            recipe = self._find_matching_recipe()
+            if recipe is not None:
+                self._consume_recipe_inputs(recipe)
+                self._current_recipe = recipe
+                self._processing_ticks_remaining = self.duration_ticks
+
+    def _find_matching_recipe(self) -> Recipe | None:
+        """Return the first recipe whose inputs are satisfied by the input slots."""
+        for recipe in self.recipes:
+            if all(
+                sum(
+                    slot.item.amount
+                    for slot in self.input_slots
+                    if not slot.is_empty and slot.item is not None and slot.item.id == req.id
+                )
+                >= req.amount
+                for req in recipe.input
+            ):
+                return recipe
+        return None
+
+    def _consume_recipe_inputs(self, recipe: Recipe) -> None:
+        """Remove the required items from input slots."""
+        for req in recipe.input:
+            to_consume = req.amount
+            for slot in self.input_slots:
+                if not slot.is_empty and slot.item is not None and slot.item.id == req.id:
+                    taken = slot.take(to_consume)
+                    if taken is not None:
+                        to_consume -= taken.amount
+                    if to_consume <= 0:
+                        break
 
     # ------------------------------------------------------------------
     # Generic loader

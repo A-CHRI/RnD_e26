@@ -1,7 +1,9 @@
 """Graph-based modeling for Minecraft IC2 / BuildCraft systems."""
 
 from .base_graph import Node, Edge, Graph
+from .chest import Chest
 from .item import Item
+from .item_slot import ItemSlot
 from .machine import Machine, Recipe
 from .pipe import Pipe
 from .system import System
@@ -10,7 +12,9 @@ __all__ = [
     "Node",
     "Edge",
     "Graph",
+    "Chest",
     "Item",
+    "ItemSlot",
     "Machine",
     "Recipe",
     "Pipe",

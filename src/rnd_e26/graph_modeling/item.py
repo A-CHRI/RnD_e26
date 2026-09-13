@@ -19,6 +19,16 @@ class Item:
     def __repr__(self) -> str:
         return f"Item(id={self.id!r}, amount={self.amount})"
 
+    @property
+    def is_full(self) -> bool:
+        """Check if this item stack has reached its maximum amount."""
+        return self.amount >= self.max_amount
+
+    @property
+    def space(self) -> int:
+        """Available space remaining in this stack before reaching max_amount."""
+        return max(0, self.max_amount - self.amount)
+
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Item):
             return NotImplemented
