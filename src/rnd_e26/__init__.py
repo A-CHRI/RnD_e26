@@ -1,8 +1,8 @@
 from .graph_modeling import System, Machine, Pipe, Chest, Item
 
 def main() -> None:
-    s = System.coal_to_diamond_line()
+    s = System.hv_solar_array_assembly_line()
 
-    print(s.simulate(3000))
+    print(s.simulate(10000))
     print(s.illustrate())
 

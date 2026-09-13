@@ -46,6 +46,302 @@
                 "amount": 1
             }
         ]
+    },
+    {
+        "input": [
+            {
+                "item": "glass",
+                "amount": 6
+            }
+        ],
+        "output": [
+            {
+                "item": "glass_pane",
+                "amount": 16
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "copper_ingot",
+                "amount": 3
+            }
+        ],
+        "output": [
+            {
+                "item": "copper_cable",
+                "amount": 6
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "copper_cable",
+                "amount": 1
+            },
+            {
+                "item": "rubber",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "insulated_copper_cable",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "insulated_copper_cable",
+                "amount": 6
+            },
+            {
+                "item": "redstone",
+                "amount": 2
+            },
+            {
+                "item": "refined_iron",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "electronic_circuit",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "tin_ingot",
+                "amount": 4
+            },
+            {
+                "item": "insulated_copper_cable",
+                "amount": 2
+            },
+            {
+                "item": "redstone",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "re_battery",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "refined_iron",
+                "amount": 8
+            }
+        ],
+        "output": [
+            {
+                "item": "machine_block",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "re_battery",
+                "amount": 1
+            },
+            {
+                "item": "machine_block",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "generator",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "coal_dust",
+                "amount": 3
+            },
+            {
+                "item": "glass",
+                "amount": 3
+            },
+            {
+                "item": "electronic_circuit",
+                "amount": 2
+            },
+            {
+                "item": "generator",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "solar_panel",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "gold_ingot",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "gold_cable",
+                "amount": 4
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "refined_iron",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "hv_cable",
+                "amount": 4
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "copper_cable",
+                "amount": 4
+            },
+            {
+                "item": "re_battery",
+                "amount": 1
+            },
+            {
+                "item": "wood_planks",
+                "amount": 4
+            }
+        ],
+        "output": [
+            {
+                "item": "lv_transformer",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "gold_cable",
+                "amount": 4
+            },
+            {
+                "item": "lv_transformer",
+                "amount": 1
+            },
+            {
+                "item": "machine_block",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "mv_transformer",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "hv_cable",
+                "amount": 4
+            },
+            {
+                "item": "mv_transformer",
+                "amount": 1
+            },
+            {
+                "item": "machine_block",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "hv_transformer",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "solar_panel",
+                "amount": 8
+            },
+            {
+                "item": "lv_transformer",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "low_voltage_solar_array",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "low_voltage_solar_array",
+                "amount": 8
+            },
+            {
+                "item": "mv_transformer",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "medium_voltage_solar_array",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "medium_voltage_solar_array",
+                "amount": 8
+            },
+            {
+                "item": "hv_transformer",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "hv_solar_array",
+                "amount": 1
+            }
+        ]
     }
   ],
   "inventory": {

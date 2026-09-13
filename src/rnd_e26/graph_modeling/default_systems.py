@@ -97,5 +97,252 @@ class DefaultSystemsMixin:
 
         return s
 
+    @classmethod
+    def hv_solar_array_assembly_line(cls: type[System]) -> System:
+        """Create the HV Solar Array assembly line.
 
+        A complex multi-branch converging pipeline representing the
+        longest practical automation line in classic Tekkit using IC2
+        and BuildCraft machines.
 
+        Branches:
+            A: Cobblestone → Sand → Glass → Glass Pane
+            B: Copper Ore → Cable + Sticky Resin → Rubber → Insulated Cable
+            C: Iron Ore → Iron Ingot → Refined Iron + Insulated Cable → Circuit
+            D: Coal → Coal Dust + Glass + Circuit + Generator → Solar Panel
+            E: Tin/Gold Ore → RE-Battery, Machine Block, Cables, Transformers
+
+        Final Assembly:
+            Solar Panel + LV Xformer → LV Solar Array
+            LV Solar Array + MV Xformer → MV Solar Array
+            MV Solar Array + HV Xformer → HV Solar Array
+        """
+        s = cls()
+
+        # ==============================================================
+        # Source Chests (all infinite supply)
+        # ==============================================================
+        cobble_src = Chest(items=[Item.cobblestone(64)] * 27, is_source=True)
+        copper_ore_src = Chest(items=[Item.copper_ore(64)] * 27, is_source=True)
+        sticky_resin_src = Chest(items=[Item.sticky_resin(64)] * 27, is_source=True)
+        iron_ore_src = Chest(items=[Item.iron_ore(64)] * 27, is_source=True)
+        redstone_src = Chest(items=[Item.redstone(64)] * 27, is_source=True)
+        coal_src = Chest(items=[Item.coal(64)] * 27, is_source=True)
+        tin_ore_src = Chest(items=[Item.tin_ore(64)] * 27, is_source=True)
+        gold_ore_src = Chest(items=[Item.gold_ore(64)] * 27, is_source=True)
+        wood_src = Chest(items=[Item.wood_planks(64)] * 27, is_source=True)
+
+        for chest in [cobble_src, copper_ore_src, sticky_resin_src,
+                      iron_ore_src, redstone_src, coal_src,
+                      tin_ore_src, gold_ore_src, wood_src]:
+            s.add_chest(chest)
+
+        # Sink chest for final product
+        hv_sink = Chest(is_source=False)
+        s.add_chest(hv_sink)
+
+        # ==============================================================
+        # Branch A: Glass Production
+        # Cobblestone → Macerator → Sand → Furnace → Glass
+        # ==============================================================
+        mac_cobble = Machine.macerator()       # cobblestone → sand
+        furn_glass = Machine.electric_furnace()  # sand → glass
+
+        s.add_machine(mac_cobble)
+        s.add_machine(furn_glass)
+
+        s.connect(Pipe.cobblestone_transport_pipe(), cobble_src.id, mac_cobble.id)
+        s.connect(Pipe.stone_transport_pipe(), mac_cobble.id, furn_glass.id)
+
+        # ==============================================================
+        # Branch B: Copper Wiring
+        # Copper Ore → Macerator → Furnace → Copper Ingot
+        # → Workbench → Copper Cable
+        # Sticky Resin → Extractor → Rubber
+        # Copper Cable + Rubber → Workbench → Insulated Copper Cable
+        # ==============================================================
+        mac_copper = Machine.macerator()            # copper_ore → copper_dust
+        furn_copper = Machine.electric_furnace()     # copper_dust → copper_ingot
+        wb_cable = Machine.auto_workbench().select_wanted_output("copper_cable")
+
+        ext_rubber = Machine.extractor()             # sticky_resin → rubber
+        wb_insulate = Machine.auto_workbench().select_wanted_output("insulated_copper_cable")
+
+        s.add_machine(mac_copper)
+        s.add_machine(furn_copper)
+        s.add_machine(wb_cable)
+        s.add_machine(ext_rubber)
+        s.add_machine(wb_insulate)
+
+        s.connect(Pipe.cobblestone_transport_pipe(), copper_ore_src.id, mac_copper.id)
+        s.connect(Pipe.stone_transport_pipe(), mac_copper.id, furn_copper.id)
+        s.connect(Pipe.stone_transport_pipe(), furn_copper.id, wb_cable.id)
+
+        s.connect(Pipe.cobblestone_transport_pipe(), sticky_resin_src.id, ext_rubber.id)
+
+        s.connect(Pipe.stone_transport_pipe(), wb_cable.id, wb_insulate.id)
+        s.connect(Pipe.stone_transport_pipe(), ext_rubber.id, wb_insulate.id)
+
+        # ==============================================================
+        # Branch C: Circuit Fabrication
+        # Iron Ore → Macerator → Furnace (ingot) → Furnace (refined)
+        # Refined Iron + Insulated Cable + Redstone → Circuit
+        # ==============================================================
+        mac_iron = Machine.macerator()               # iron_ore → iron_dust
+        furn_iron = Machine.electric_furnace()       # iron_dust → iron_ingot
+        furn_refine = Machine.electric_furnace()     # iron_ingot → refined_iron
+        wb_circuit = Machine.auto_workbench().select_wanted_output("electronic_circuit")
+
+        s.add_machine(mac_iron)
+        s.add_machine(furn_iron)
+        s.add_machine(furn_refine)
+        s.add_machine(wb_circuit)
+
+        s.connect(Pipe.cobblestone_transport_pipe(), iron_ore_src.id, mac_iron.id)
+        s.connect(Pipe.stone_transport_pipe(), mac_iron.id, furn_iron.id)
+        s.connect(Pipe.stone_transport_pipe(), furn_iron.id, furn_refine.id)
+        s.connect(Pipe.stone_transport_pipe(), furn_refine.id, wb_circuit.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_insulate.id, wb_circuit.id)
+        s.connect(Pipe.stone_transport_pipe(), redstone_src.id, wb_circuit.id)
+
+        # ==============================================================
+        # Branch E (part 1): Tin Processing + RE-Battery
+        # Tin Ore → Macerator → Furnace → Tin Ingot
+        # Tin Ingot + Insulated Cable + Redstone → RE-Battery
+        # ==============================================================
+        mac_tin = Machine.macerator()                # tin_ore → tin_dust
+        furn_tin = Machine.electric_furnace()        # tin_dust → tin_ingot
+        wb_battery = Machine.auto_workbench().select_wanted_output("re_battery")
+
+        s.add_machine(mac_tin)
+        s.add_machine(furn_tin)
+        s.add_machine(wb_battery)
+
+        s.connect(Pipe.cobblestone_transport_pipe(), tin_ore_src.id, mac_tin.id)
+        s.connect(Pipe.stone_transport_pipe(), mac_tin.id, furn_tin.id)
+        s.connect(Pipe.stone_transport_pipe(), furn_tin.id, wb_battery.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_insulate.id, wb_battery.id)
+        s.connect(Pipe.stone_transport_pipe(), redstone_src.id, wb_battery.id)
+
+        # ==============================================================
+        # Branch E (part 2): Machine Block
+        # Refined Iron → Workbench → Machine Block
+        # ==============================================================
+        wb_machine_block = Machine.auto_workbench().select_wanted_output("machine_block")
+
+        s.add_machine(wb_machine_block)
+
+        s.connect(Pipe.stone_transport_pipe(), furn_refine.id, wb_machine_block.id)
+
+        # ==============================================================
+        # Branch E (part 3): Generator
+        # RE-Battery + Machine Block → Generator
+        # ==============================================================
+        wb_generator = Machine.auto_workbench().select_wanted_output("generator")
+
+        s.add_machine(wb_generator)
+
+        s.connect(Pipe.stone_transport_pipe(), wb_battery.id, wb_generator.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_machine_block.id, wb_generator.id)
+
+        # ==============================================================
+        # Branch D: Solar Panel
+        # Coal → Macerator → Coal Dust
+        # Coal Dust + Glass + Electronic Circuit + Generator → Solar Panel
+        # ==============================================================
+        mac_coal = Machine.macerator()               # coal → coal_dust
+        wb_solar = Machine.auto_workbench().select_wanted_output("solar_panel")
+
+        s.add_machine(mac_coal)
+        s.add_machine(wb_solar)
+
+        s.connect(Pipe.cobblestone_transport_pipe(), coal_src.id, mac_coal.id)
+        s.connect(Pipe.stone_transport_pipe(), mac_coal.id, wb_solar.id)
+        s.connect(Pipe.stone_transport_pipe(), furn_glass.id, wb_solar.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_circuit.id, wb_solar.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_generator.id, wb_solar.id)
+
+        # ==============================================================
+        # Branch E (part 4): Gold Processing → Gold Cable
+        # ==============================================================
+        mac_gold = Machine.macerator()               # gold_ore → gold_dust
+        furn_gold = Machine.electric_furnace()       # gold_dust → gold_ingot
+        wb_gold_cable = Machine.auto_workbench().select_wanted_output("gold_cable")
+
+        s.add_machine(mac_gold)
+        s.add_machine(furn_gold)
+        s.add_machine(wb_gold_cable)
+
+        s.connect(Pipe.cobblestone_transport_pipe(), gold_ore_src.id, mac_gold.id)
+        s.connect(Pipe.stone_transport_pipe(), mac_gold.id, furn_gold.id)
+        s.connect(Pipe.stone_transport_pipe(), furn_gold.id, wb_gold_cable.id)
+
+        # ==============================================================
+        # Branch E (part 5): HV Cable
+        # Refined Iron → HV Cable
+        # ==============================================================
+        wb_hv_cable = Machine.auto_workbench().select_wanted_output("hv_cable")
+
+        s.add_machine(wb_hv_cable)
+
+        s.connect(Pipe.stone_transport_pipe(), furn_refine.id, wb_hv_cable.id)
+
+        # ==============================================================
+        # Branch E (part 6): Transformer Chain
+        # LV: copper_cable + re_battery + wood_planks → lv_transformer
+        # MV: gold_cable + lv_transformer + machine_block → mv_transformer
+        # HV: hv_cable + mv_transformer + machine_block → hv_transformer
+        # ==============================================================
+        wb_lv_xformer = Machine.auto_workbench().select_wanted_output("lv_transformer")
+        wb_mv_xformer = Machine.auto_workbench().select_wanted_output("mv_transformer")
+        wb_hv_xformer = Machine.auto_workbench().select_wanted_output("hv_transformer")
+
+        s.add_machine(wb_lv_xformer)
+        s.add_machine(wb_mv_xformer)
+        s.add_machine(wb_hv_xformer)
+
+        # LV Transformer wiring
+        s.connect(Pipe.stone_transport_pipe(), wb_cable.id, wb_lv_xformer.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_battery.id, wb_lv_xformer.id)
+        s.connect(Pipe.stone_transport_pipe(), wood_src.id, wb_lv_xformer.id)
+
+        # MV Transformer wiring
+        s.connect(Pipe.stone_transport_pipe(), wb_gold_cable.id, wb_mv_xformer.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_lv_xformer.id, wb_mv_xformer.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_machine_block.id, wb_mv_xformer.id)
+
+        # HV Transformer wiring
+        s.connect(Pipe.stone_transport_pipe(), wb_hv_cable.id, wb_hv_xformer.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_mv_xformer.id, wb_hv_xformer.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_machine_block.id, wb_hv_xformer.id)
+
+        # ==============================================================
+        # Final Assembly: Solar Array Tiering
+        # 8 solar_panel + lv_transformer → low_voltage_solar_array
+        # 8 lv_solar_array + mv_transformer → medium_voltage_solar_array
+        # 8 mv_solar_array + hv_transformer → hv_solar_array
+        # ==============================================================
+        wb_lv_array = Machine.auto_workbench().select_wanted_output("low_voltage_solar_array")
+        wb_mv_array = Machine.auto_workbench().select_wanted_output("medium_voltage_solar_array")
+        wb_hv_array = Machine.auto_workbench().select_wanted_output("hv_solar_array")
+
+        s.add_machine(wb_lv_array)
+        s.add_machine(wb_mv_array)
+        s.add_machine(wb_hv_array)
+
+        # LV Solar Array assembly
+        s.connect(Pipe.stone_transport_pipe(), wb_solar.id, wb_lv_array.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_lv_xformer.id, wb_lv_array.id)
+
+        # MV Solar Array assembly
+        s.connect(Pipe.stone_transport_pipe(), wb_lv_array.id, wb_mv_array.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_mv_xformer.id, wb_mv_array.id)
+
+        # HV Solar Array assembly
+        s.connect(Pipe.stone_transport_pipe(), wb_mv_array.id, wb_hv_array.id)
+        s.connect(Pipe.stone_transport_pipe(), wb_hv_xformer.id, wb_hv_array.id)
+
+        # Final output to sink
+        s.connect(Pipe.golden_transport_pipe(), wb_hv_array.id, hv_sink.id)
+
+        return s

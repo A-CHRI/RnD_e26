@@ -235,6 +235,27 @@ class Machine(Node):
                         break
 
     # ------------------------------------------------------------------
+    # Recipe configuration
+    # ------------------------------------------------------------------
+
+    def select_wanted_output(self, output_item_id: str) -> Machine:
+        """Filter recipes to only those producing *output_item_id*.
+
+        In real Tekkit, each Auto Workbench is configured with exactly
+        one recipe template. This method emulates that behavior by
+        keeping only recipes whose output matches the given item id.
+
+        Returns ``self`` for convenient chaining::
+
+            wb = Machine.auto_workbench().select_wanted_output("copper_cable")
+        """
+        self.recipes = [
+            r for r in self.recipes
+            if any(o.id == output_item_id for o in r.outputs)
+        ]
+        return self
+
+    # ------------------------------------------------------------------
     # Generic loader
     # ------------------------------------------------------------------
 
