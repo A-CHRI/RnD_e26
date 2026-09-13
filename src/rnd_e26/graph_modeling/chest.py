@@ -83,3 +83,18 @@ class Chest(Node):
 
     def __repr__(self) -> str:
         return f"Chest(id={self.id!r}, is_source={self.is_source}, items={len(self.items)})"
+
+    # ------------------------------------------------------------------
+    # Machine Generalization functions
+    # ------------------------------------------------------------------
+
+    @property
+    def output_slots(self) -> list[ItemSlot]:
+        return self.slots
+
+    def can_accept_input(self, item_candidate: Item):
+        self.can_accept(item_candidate)
+
+    def add_input(self, item_candidate: Item):
+        self.add_item(item_candidate)
+

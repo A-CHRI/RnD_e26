@@ -36,3 +36,37 @@ class Item:
 
     def __hash__(self) -> int:
         return hash((self.id, self.amount))
+
+    # ------------------------------------------------------------------
+    # Factory classmethods for common items
+    # ------------------------------------------------------------------
+
+    @classmethod
+    def cobblestone(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create a Cobblestone item stack."""
+        return cls("cobblestone", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def stone(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create a Stone item stack."""
+        return cls("stone", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def iron_ore(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create an Iron Ore item stack."""
+        return cls("iron_ore", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def crushed_iron_ore(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create a Crushed Iron Ore item stack (output of Macerator)."""
+        return cls("crushed_iron_ore", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def iron_dust(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create an Iron Dust item stack."""
+        return cls("iron_dust", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def iron_ingot(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create an Iron Ingot item stack."""
+        return cls("iron_ingot", amount=amount, max_amount=max_amount)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any
+from .item_slot import ItemSlot
 
 from .base_graph.edge import Edge
 
@@ -83,44 +84,28 @@ class Pipe(Edge):
 
         # 1. Determine candidate item from source
         item_candidate: Item | None = None
-        src_slot = None
+        src_slot: ItemSlot | None = None
 
-        if isinstance(src, Chest):
-            for slot in src.slots:
-                if not slot.is_empty and slot.item is not None:
-                    src_slot = slot
-                    item_candidate = Item(slot.item.id, 1, slot.item.max_amount)
-                    break
-
-        elif isinstance(src, Machine):
-            for slot in src.output_slots:
-                if not slot.is_empty and slot.item is not None:
-                    src_slot = slot
-                    item_candidate = Item(slot.item.id, 1, slot.item.max_amount)
-                    break
+        # For every outputtable slot get the first non-empty one
+        for slot in src.output_slots:
+            if not slot.is_empty and slot.item is not None:
+                src_slot = slot
+                item_candidate = Item(slot.item.id, 1, slot.item.max_amount)
+                break
 
         if item_candidate is None or src_slot is None:
             return False
 
         # 2. Try to deliver to target
         accepted = False
-        if isinstance(tgt, Machine):
-            if tgt.can_accept_input(item_candidate):
-                tgt.add_input(item_candidate)
-                accepted = True
-        elif isinstance(tgt, Chest):
-            if tgt.can_accept(item_candidate):
-                tgt.add_item(item_candidate)
-                accepted = True
+        if tgt.can_accept_input(item_candidate):
+            tgt.add_input(item_candidate)
+            accepted = True
 
         # 3. Consume from source if delivered and not an infinite source
         if accepted:
-            if isinstance(src, Chest) and src.is_source:
-                pass  # Infinite source does not deplete
-            else:
-                src_slot.take(1)
+            src_slot.take(1)
             return True
-
         return False
 
     _transport = transport

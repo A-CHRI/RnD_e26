@@ -207,6 +207,7 @@ class Machine(Node):
 
         if self._processing_ticks_remaining == 0 and self._current_recipe is not None:
             if self.can_accept_outputs(self._current_recipe.outputs):
+                self._consume_recipe_inputs(self._current_recipe)
                 for item in self._current_recipe.outputs:
                     self.add_output(Item(item.id, item.amount, getattr(item, "max_amount", 64)))
                 self._current_recipe = None
@@ -215,7 +216,6 @@ class Machine(Node):
         if self._processing_ticks_remaining == 0 and self._current_recipe is None:
             recipe = self._find_matching_recipe()
             if recipe is not None:
-                self._consume_recipe_inputs(recipe)
                 self._current_recipe = recipe
                 self._processing_ticks_remaining = self.duration_ticks
 
