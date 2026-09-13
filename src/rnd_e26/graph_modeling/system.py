@@ -9,11 +9,12 @@ from .chest import Chest
 from .item import Item
 from .machine import Machine
 from .pipe import Pipe
+from .default_systems import DefaultSystemsMixin
 
 TICKS_PER_SECOND = 20
 
 
-class System(Graph):
+class System(Graph, DefaultSystemsMixin):
     """A system of IC2 Machines connected by BuildCraft Pipes.
 
     Supports discrete-tick simulation via :meth:`simulate`.

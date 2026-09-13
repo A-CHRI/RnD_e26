@@ -7,10 +7,10 @@
   "voltage_tier": "Low Voltage (LV)",
   "internal_energy_buffer_eu": 1200,
   "base_specs": {
-    "duration_ticks": 400,
-    "duration_seconds": 20.0,
+    "duration_ticks": 300,
+    "duration_seconds": 15.0,
     "eu_per_tick": 2,
-    "total_eu_per_op": 800
+    "total_eu_per_op": 600
   },
   "overclocker_support": true,
   "overclocker_formulas": {
@@ -31,7 +31,7 @@
       },
       "output": [
         {
-          "item": "crushed_iron_ore",
+          "item": "iron_dust",
           "amount": 2
         }
       ]
@@ -43,7 +43,7 @@
       },
       "output": [
         {
-          "item": "crushed_gold_ore",
+          "item": "gold_dust",
           "amount": 2
         }
       ]
@@ -55,7 +55,7 @@
       },
       "output": [
         {
-          "item": "crushed_copper_ore",
+          "item": "copper_dust",
           "amount": 2
         }
       ]
@@ -67,7 +67,7 @@
       },
       "output": [
         {
-          "item": "crushed_tin_ore",
+          "item": "tin_dust",
           "amount": 2
         }
       ]

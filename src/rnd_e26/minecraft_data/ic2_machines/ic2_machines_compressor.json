@@ -26,7 +26,7 @@
   "primary_recipes": [
     {
       "input": {
-        "item": "coal_chunk",
+        "item": "coal",
         "amount": 1
       },
       "output": [
@@ -38,24 +38,12 @@
     },
     {
       "input": {
-        "item": "mixed_metal_ingot",
+        "item": "copper_ingot",
         "amount": 1
       },
       "output": [
         {
-          "item": "advanced_alloy",
-          "amount": 1
-        }
-      ]
-    },
-    {
-      "input": {
-        "item": "dense_copper_plate",
-        "amount": 1
-      },
-      "output": [
-        {
-          "item": "dense_copper_plate",
+          "item": "copper_plate",
           "amount": 1
         }
       ]
@@ -74,7 +62,7 @@
     },
     {
       "input": {
-        "item": "refined_iron_ingot",
+        "item": "iron_ingot",
         "amount": 1
       },
       "output": [
