@@ -276,6 +276,162 @@ def spring_layout(
     return {nodes[i]: (float(pos[i, 0]), float(pos[i, 1])) for i in range(n)}
 
 
+def star_layout(
+    nodes: list[str],
+    edges: list[tuple[str, str]],
+    sink_node: str | None = None,
+    min_radius: float = 9.0,
+    radius_step: float = 8.5,
+    return_meta: bool = False,
+) -> Any:
+    """Assign 2D positions in a star / radial topology centered on the sink node.
+
+    Upstream factory branches radiate outward in all directions, with raw material
+    sources placed on the outer ring and intermediate machines processing inward toward
+    the central sink.
+
+    Args:
+        nodes: List of node IDs.
+        edges: List of (source_id, target_id) pairs.
+        sink_node: Optional node ID to place at the center (0, 0). If None,
+            automatically detected as a node with out-degree 0.
+        min_radius: Radius for the first ring around the center node.
+        radius_step: Radial distance between consecutive topological rings.
+        return_meta: If True, returns (pos, center_node, max_radius, angles).
+            If False, returns just pos.
+
+    Returns:
+        dict mapping node_id to (x, y) coordinates, or tuple with metadata if return_meta is True.
+    """
+    n = len(nodes)
+    if n == 0:
+        return ({}, None, 0.0, {}) if return_meta else {}
+    if n == 1:
+        pos = {nodes[0]: (0.0, 0.0)}
+        return (pos, nodes[0], 0.0, {nodes[0]: 0.0}) if return_meta else pos
+
+    if sink_node is not None and sink_node in nodes:
+        center_node = sink_node
+    else:
+        out_deg = {nid: 0 for nid in nodes}
+        for src, tgt in edges:
+            if src in out_deg:
+                out_deg[src] += 1
+        sinks = [nid for nid in nodes if out_deg[nid] == 0]
+        center_node = sinks[0] if sinks else nodes[-1]
+
+    adj: dict[str, list[str]] = defaultdict(list)
+    rev_adj: dict[str, list[str]] = defaultdict(list)
+    for src, tgt in edges:
+        if src in nodes and tgt in nodes:
+            adj[src].append(tgt)
+            rev_adj[tgt].append(src)
+
+    # 1. Reverse topological layering from center_node
+    rings = {center_node: 0}
+    for _ in range(len(nodes)):
+        changed = False
+        for u in nodes:
+            if u == center_node:
+                continue
+            targets = [t for t in adj[u] if t in rings]
+            if targets:
+                new_r = max(rings[t] for t in targets) + 1
+                if u not in rings or rings[u] != new_r:
+                    rings[u] = new_r
+                    changed = True
+        if not changed:
+            break
+
+    max_r = max(rings.values(), default=0)
+    for u in nodes:
+        if u not in rings:
+            rings[u] = max_r + 1
+
+    # 2. Reverse BFS / DFS spanning tree from center_node
+    children_tree: dict[str, list[str]] = defaultdict(list)
+    visited = {center_node}
+    queue = [center_node]
+    while queue:
+        curr = queue.pop(0)
+        preds = sorted(rev_adj[curr], key=lambda x: -rings[x])
+        for p in preds:
+            if p not in visited:
+                visited.add(p)
+                children_tree[curr].append(p)
+                queue.append(p)
+
+    for u in nodes:
+        if u not in visited:
+            children_tree[center_node].append(u)
+            visited.add(u)
+
+    # 3. Leaf weight calculation for angular sector allocation
+    def count_leaves(u: str) -> int:
+        if not children_tree[u]:
+            return 1
+        return sum(count_leaves(c) for c in children_tree[u])
+
+    angles: dict[str, float] = {center_node: 0.0}
+
+    def assign_wedges(u: str, theta_start: float, theta_end: float) -> None:
+        kids = children_tree[u]
+        if not kids:
+            return
+        total_w = sum(count_leaves(k) for k in kids)
+        curr_t = theta_start
+        span = theta_end - theta_start
+        for k in kids:
+            k_w = count_leaves(k)
+            k_span = span * (k_w / total_w)
+            mid_t = curr_t + k_span / 2.0
+            angles[k] = mid_t
+            assign_wedges(k, curr_t, curr_t + k_span)
+            curr_t += k_span
+
+    assign_wedges(center_node, 0.0, 2.0 * np.pi)
+
+    # 4. Enforce minimum angular separation within the same ring
+    ring_nodes: dict[int, list[str]] = defaultdict(list)
+    for u in nodes:
+        if u != center_node:
+            ring_nodes[rings[u]].append(u)
+
+    for r_idx, r_list in ring_nodes.items():
+        if len(r_list) <= 1:
+            continue
+        r_list.sort(key=lambda x: angles[x])
+        r = min_radius + (r_idx - 1) * radius_step
+        min_arc = 5.0
+        min_dtheta = min_arc / r
+        for i in range(len(r_list) - 1):
+            u1, u2 = r_list[i], r_list[i + 1]
+            diff = angles[u2] - angles[u1]
+            if diff < min_dtheta:
+                shift = (min_dtheta - diff) / 2.0
+                angles[u1] -= shift
+                angles[u2] += shift
+
+    # 5. Convert polar coordinates to Cartesian (x, y) with aspect adjustment
+    pos: dict[str, tuple[float, float]] = {center_node: (0.0, 0.0)}
+    max_radius_val = 0.0
+    x_scale = 1.35
+    for u in nodes:
+        if u == center_node:
+            continue
+        r = min_radius + (rings[u] - 1) * radius_step
+        th = angles[u]
+        x_val = float(r * x_scale * np.cos(th))
+        y_val = float(r * np.sin(th))
+        pos[u] = (x_val, y_val)
+        if r > max_radius_val:
+            max_radius_val = r
+
+    if return_meta:
+        return pos, center_node, max_radius_val, angles
+    return pos
+
+
 def draw_system(
     system: System,
     save_path: str | Path | None = None,
@@ -296,7 +452,7 @@ def draw_system(
         figsize: Size of the figure when creating a new plot. If None, dynamically
             computed to encompass the system scale cleanly without overlaps.
         title: Optional plot title. Defaults to an overview summary.
-        layout: "auto", "hierarchical", "spring", or "circular".
+        layout: "auto", "star", "radial", "hierarchical", "spring", or "circular".
         node_details: If True, includes operational details (duration, buffer/slot status).
 
     Returns:
@@ -325,15 +481,26 @@ def draw_system(
     source_ids = {c.id for c in system.chests if c.is_source}
     chosen_layout = layout.lower()
     if chosen_layout == "auto":
-        chosen_layout = "hierarchical"
+        sink_chests = [c for c in system.chests if not c.is_source]
+        if sink_chests and len(system.nodes) > 12:
+            chosen_layout = "star"
+        else:
+            chosen_layout = "hierarchical"
 
     dx = 4.4
     dy = 2.4
     back_edges: set[tuple[str, str]] = set()
     num_layers = 1
     max_layer_size = 1
+    angles: dict[str, float] = {}
 
-    if chosen_layout == "hierarchical":
+    if chosen_layout in ("star", "radial"):
+        sink_ids = [c.id for c in system.chests if not c.is_source]
+        sink_node = sink_ids[0] if sink_ids else None
+        pos, center_node, max_radius, angles = star_layout(
+            node_ids, edge_pairs, sink_node=sink_node, radius_step=8.5, min_radius=9.0, return_meta=True
+        )
+    elif chosen_layout == "hierarchical":
         pos, back_edges, num_layers, max_layer_size = hierarchical_layout(
             node_ids, edge_pairs, source_nodes=source_ids, dx=dx, dy=dy, return_meta=True
         )
@@ -351,19 +518,28 @@ def draw_system(
     min_x, max_x = min(xs), max(xs)
     min_y, max_y = min(ys), max(ys)
 
-    margin_x = 2.2
-    margin_y = 1.4
-    x_lim = (min_x - margin_x, max_x + margin_x)
-    y_lim = (min_y - margin_y, max_y + margin_y)
+    if chosen_layout in ("star", "radial"):
+        margin = 6.0
+        x_lim = (min_x - margin, max_x + margin)
+        y_lim = (min_y - margin, max_y + margin)
+        if figsize is None:
+            span = max(max_x - min_x, max_y - min_y)
+            size = max(18.0, min(36.0, span * 0.18 + 6.0))
+            figsize = (size, size)
+    else:
+        margin_x = 2.2
+        margin_y = 1.4
+        x_lim = (min_x - margin_x, max_x + margin_x)
+        y_lim = (min_y - margin_y, max_y + margin_y)
 
-    if figsize is None:
-        if chosen_layout == "hierarchical":
-            fig_w = max(12.0, min(42.0, (num_layers * 3.4) + 2.0))
-            fig_h = max(6.0, min(24.0, (max_layer_size * 2.2) + 2.5))
-        else:
-            fig_w = max(12.0, min(36.0, (max_x - min_x) * 1.1 + 4.0))
-            fig_h = max(8.0, min(28.0, (max_y - min_y) * 1.1 + 4.0))
-        figsize = (fig_w, fig_h)
+        if figsize is None:
+            if chosen_layout == "hierarchical":
+                fig_w = max(12.0, min(42.0, (num_layers * 3.4) + 2.0))
+                fig_h = max(6.0, min(24.0, (max_layer_size * 2.2) + 2.5))
+            else:
+                fig_w = max(12.0, min(36.0, (max_x - min_x) * 1.1 + 4.0))
+                fig_h = max(8.0, min(28.0, (max_y - min_y) * 1.1 + 4.0))
+            figsize = (fig_w, fig_h)
 
     if ax is None:
         fig, ax = plt.subplots(figsize=figsize)
@@ -373,6 +549,14 @@ def draw_system(
     ax.set_xlim(x_lim)
     ax.set_ylim(y_lim)
     ax.axis("off")
+
+    if chosen_layout in ("star", "radial"):
+        ax.set_aspect("equal")
+        from matplotlib.patches import Ellipse
+        max_r = max(np.hypot(p[0] / 1.35, p[1]) for p in pos.values()) if pos else 10.0
+        for r_guide in np.linspace(9.0, max_r, 8):
+            ellipse = Ellipse((0, 0), width=2.0 * r_guide * 1.35, height=2.0 * r_guide, color="#ECEFF1", fill=False, lw=1.2, ls=":", zorder=1)
+            ax.add_patch(ellipse)
 
     # 1. Draw Nodes first
     node_artists: dict[str, Any] = {}
@@ -384,7 +568,7 @@ def draw_system(
                 fc, ec, tc = "#E8F5E9", "#2E7D32", "#1B5E20"
                 first_item = node.items[0] if node.items else None
                 item_info = f" ({first_item.id})" if first_item else ""
-                sub = f"Source (Infinite{item_info})"
+                sub = f"Source{item_info}"
             else:
                 fc, ec, tc = "#E3F2FD", "#1565C0", "#0D47A1"
                 occupied = len([s for s in node.slots if not s.is_empty])
@@ -398,7 +582,7 @@ def draw_system(
             fc = colors["fc"]
             tc = colors["tc"]
             sub = (
-                f"{node.duration_ticks}t ({node.duration_ticks / 20:.1f}s) | "
+                f"{node.duration_ticks}t ({node.duration_ticks / 20:.1f}s)\n"
                 f"In:{len(node.input_buffer)}/{node.num_input_slots} "
                 f"Out:{len(node.output_buffer)}/{node.num_output_slots}"
             )
@@ -473,7 +657,72 @@ def draw_system(
 
         pipe_label = _shorten_pipe_label(getattr(edge, "name", "Pipe"))
 
-        if is_back:
+        if chosen_layout in ("star", "radial"):
+            th1 = angles.get(edge.source, 0.0)
+            th2 = angles.get(edge.target, 0.0)
+            dth = abs(th1 - th2)
+            if dth > np.pi:
+                dth = 2.0 * np.pi - dth
+
+            if dth > 0.45:
+                arc_rad = 0.22 if th1 < th2 else -0.22
+            else:
+                arc_rad = 0.0
+
+            if total_for_pair > 1:
+                arc_rad += (idx_occurrence - (total_for_pair - 1) / 2.0) * 0.15
+
+            conn_style = f"arc3,rad={arc_rad}" if abs(arc_rad) > 1e-4 else "arc3,rad=0"
+            arrow = FancyArrowPatch(
+                (start_x, start_y),
+                (end_x, end_y),
+                connectionstyle=conn_style,
+                arrowstyle="-|>",
+                mutation_scale=15,
+                shrinkA=2,
+                shrinkB=3,
+                linewidth=2.4,
+                color=pipe_color,
+                zorder=2,
+            )
+            ax.add_patch(arrow)
+
+            mx = (start_x + end_x) / 2.0
+            my = (start_y + end_y) / 2.0
+            edx = end_x - start_x
+            edy = end_y - start_y
+            edge_len = np.hypot(edx, edy)
+
+            if abs(arc_rad) > 1e-4:
+                perp_x, perp_y = -edy, edx
+                norm = np.hypot(perp_x, perp_y)
+                if norm > 1e-6:
+                    mx += (perp_x / norm) * arc_rad * 1.5
+                    my += (perp_y / norm) * arc_rad * 1.5
+                rot_angle = 0.0
+            else:
+                if edge_len > 1e-6:
+                    rot_angle = np.degrees(np.arctan2(edy, edx))
+                    if rot_angle > 90:
+                        rot_angle -= 180
+                    elif rot_angle < -90:
+                        rot_angle += 180
+                else:
+                    rot_angle = 0.0
+
+            ax.text(
+                mx,
+                my,
+                pipe_label,
+                ha="center",
+                va="center",
+                rotation=rot_angle,
+                fontsize=7.0,
+                color="#37474F",
+                bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFFFFF", edgecolor="#CFD8DC", alpha=0.92),
+                zorder=3,
+            )
+        elif is_back:
             arc_rad = -0.35 if (start_x >= end_x) else 0.35
             if total_for_pair > 1:
                 arc_rad += (idx_occurrence - (total_for_pair - 1) / 2.0) * 0.15

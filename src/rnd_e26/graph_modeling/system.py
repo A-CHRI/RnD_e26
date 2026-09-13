@@ -166,7 +166,7 @@ class System(Graph, DefaultSystemsMixin):
             figsize: Figure size when creating a new plot. If None,
                 automatically computed to encompass the system size.
             title: Optional custom plot title.
-            layout: Layout algorithm: "auto", "hierarchical", "spring", or "circular".
+            layout: Layout algorithm: "auto", "star", "radial", "hierarchical", "spring", or "circular".
             node_details: Whether to display operational details in node boxes.
 
         Returns:
