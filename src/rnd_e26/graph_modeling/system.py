@@ -122,7 +122,7 @@ class System(Graph):
         for pipe in self.pipes:
             src = self.get_node(pipe.source)
             tgt = self.get_node(pipe.target)
-            self._transport(src, tgt)
+            pipe.transport(src, tgt)
 
         # Phase 2: Tick every machine
         for machine in self.machines:
@@ -131,48 +131,6 @@ class System(Graph):
     # ------------------------------------------------------------------
     # Internal transport helpers
     # ------------------------------------------------------------------
-
-    @staticmethod
-    def _transport(src: Any, tgt: Any) -> None:
-        """Move one item from *src* to *tgt* along a pipe, respecting slots and max stack size."""
-        # 1. Determine candidate item from source
-        item_candidate: Item | None = None
-        src_slot = None
-
-        if isinstance(src, Chest):
-            for slot in src.slots:
-                if not slot.is_empty and slot.item is not None:
-                    src_slot = slot
-                    item_candidate = Item(slot.item.id, 1, slot.item.max_amount)
-                    break
-
-        elif isinstance(src, Machine):
-            for slot in src.output_slots:
-                if not slot.is_empty and slot.item is not None:
-                    src_slot = slot
-                    item_candidate = Item(slot.item.id, 1, slot.item.max_amount)
-                    break
-
-        if item_candidate is None or src_slot is None:
-            return
-
-        # 2. Try to deliver to target
-        accepted = False
-        if isinstance(tgt, Machine):
-            if tgt.can_accept_input(item_candidate):
-                tgt.add_input(item_candidate)
-                accepted = True
-        elif isinstance(tgt, Chest):
-            if tgt.can_accept(item_candidate):
-                tgt.add_item(item_candidate)
-                accepted = True
-
-        # 3. Consume from source if delivered and not an infinite source
-        if accepted:
-            if isinstance(src, Chest) and src.is_source:
-                pass  # Infinite source does not deplete
-            else:
-                src_slot.take(1)
 
     def __repr__(self) -> str:
         return (
