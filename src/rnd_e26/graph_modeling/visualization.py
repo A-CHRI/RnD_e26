@@ -29,7 +29,46 @@ MACHINE_BORDER_COLORS: dict[str, str] = {
     "induction_furnace": "#C2185B",
     "mass_fabricator": "#AA00FF",
     "recycler": "#33691E",
+    "auto_workbench": "#E65100",
 }
+
+MACHINE_COLORS: dict[str, dict[str, str]] = {
+    "macerator": {"ec": "#7B1FA2", "fc": "#F3E5F5", "tc": "#4A148C"},          # Purple
+    "electric_furnace": {"ec": "#D84315", "fc": "#FBE9E7", "tc": "#BF360C"},   # Deep orange
+    "induction_furnace": {"ec": "#C2185B", "fc": "#FCE4EC", "tc": "#880E4F"},  # Pink/magenta
+    "compressor": {"ec": "#303F9F", "fc": "#E8EAF6", "tc": "#1A237E"},         # Indigo
+    "extractor": {"ec": "#00796B", "fc": "#E0F2F1", "tc": "#004D40"},          # Teal
+    "mass_fabricator": {"ec": "#AA00FF", "fc": "#F3E5F5", "tc": "#4A148C"},    # Electric purple
+    "recycler": {"ec": "#33691E", "fc": "#F1F8E9", "tc": "#1B5E20"},           # Green
+    "auto_workbench": {"ec": "#E65100", "fc": "#FFF3E0", "tc": "#BF360C"},     # Amber/Wood
+}
+
+DEFAULT_MACHINE_COLOR: dict[str, str] = {
+    "ec": "#546E7A",
+    "fc": "#ECEFF1",
+    "tc": "#263238",
+}
+
+
+def _shorten_pipe_label(name: str) -> str:
+    """Return a compact, readable label for a transport pipe."""
+    s = name.replace(" Transport Pipe", " Pipe")
+    s = s.replace("Cobblestone", "Cobble")
+    return s
+
+
+def _intersect_box(
+    cx: float, cy: float, hw: float, hh: float, target_x: float, target_y: float
+) -> tuple[float, float]:
+    """Find the intersection point of a ray from box center (cx, cy) to (target_x, target_y) with box boundary."""
+    dx = target_x - cx
+    dy = target_y - cy
+    if abs(dx) < 1e-9 and abs(dy) < 1e-9:
+        return cx, cy
+    t_x = (hw / abs(dx)) if abs(dx) > 1e-9 else 1e9
+    t_y = (hh / abs(dy)) if abs(dy) > 1e-9 else 1e9
+    t = min(t_x, t_y)
+    return cx + t * dx, cy + t * dy
 
 
 def _is_dag(nodes: list[str], edges: list[tuple[str, str]]) -> bool:
@@ -58,31 +97,81 @@ def hierarchical_layout(
     nodes: list[str],
     edges: list[tuple[str, str]],
     source_nodes: set[str] | None = None,
-) -> dict[str, tuple[float, float]]:
-    """Assign 2D positions placing sources on the left and downstream targets on the right."""
+    dx: float = 4.4,
+    dy: float = 2.4,
+    return_meta: bool = False,
+) -> Any:
+    """Assign 2D positions placing sources on the left and downstream targets on the right.
+
+    Encompasses arbitrary graph sizes with cycle-aware layering and predecessor-guided
+    vertical ordering to minimize edge crossings.
+
+    Args:
+        nodes: List of node IDs.
+        edges: List of (source_id, target_id) pairs.
+        source_nodes: Optional set of node IDs to force as root layer nodes.
+        dx: Horizontal distance between consecutive layers.
+        dy: Vertical distance between adjacent nodes in the same layer.
+        return_meta: If True, returns (pos, back_edges, num_layers, max_layer_size).
+            If False, returns just pos.
+
+    Returns:
+        dict mapping node_id to (x, y) coordinates (or tuple with metadata if return_meta is True).
+    """
     n = len(nodes)
     if n == 0:
-        return {}
+        return ({}, set(), 0, 0) if return_meta else {}
     if n == 1:
-        return {nodes[0]: (0.5, 0.5)}
+        pos = {nodes[0]: (0.0, 0.0)}
+        return (pos, set(), 1, 1) if return_meta else pos
+
+    sources = set(source_nodes or set())
+    adj: dict[str, list[str]] = defaultdict(list)
+    rev_adj: dict[str, list[str]] = defaultdict(list)
+    for src, tgt in edges:
+        adj[src].append(tgt)
+        rev_adj[tgt].append(src)
 
     in_deg = {nid: 0 for nid in nodes}
-    adj: dict[str, list[str]] = defaultdict(list)
     for src, tgt in edges:
         if src in in_deg and tgt in in_deg:
             in_deg[tgt] += 1
-            adj[src].append(tgt)
 
-    sources = set(source_nodes or set())
     zero_in = [nid for nid in nodes if in_deg[nid] == 0 or nid in sources]
-    if not zero_in:
+    if not zero_in and nodes:
         zero_in = [nodes[0]]
 
+    # Detect back-edges (cycles) via DFS
+    visited: dict[str, int] = {}
+    back_edges: set[tuple[str, str]] = set()
+
+    def dfs(u: str) -> None:
+        visited[u] = 1
+        for v in adj[u]:
+            if v not in visited:
+                dfs(v)
+            elif visited[v] == 1:
+                back_edges.add((u, v))
+        visited[u] = 2
+
+    for start in zero_in:
+        if start not in visited:
+            dfs(start)
+    for nid in nodes:
+        if nid not in visited:
+            dfs(nid)
+
+    # Compute layers on DAG
+    dag_adj: dict[str, list[str]] = defaultdict(list)
+    for src, tgt in edges:
+        if (src, tgt) not in back_edges:
+            dag_adj[src].append(tgt)
+
     layers = {nid: 0 for nid in zero_in}
-    for _ in range(n):
+    for _ in range(len(nodes)):
         changed = False
         for u in list(layers.keys()):
-            for v in adj[u]:
+            for v in dag_adj[u]:
                 if v not in layers or layers[v] < layers[u] + 1:
                     layers[v] = layers[u] + 1
                     changed = True
@@ -97,33 +186,43 @@ def hierarchical_layout(
     for nid in nodes:
         layers_dict[layers[nid]].append(nid)
 
-    pos: dict[str, tuple[float, float]] = {}
-    sorted_layer_keys = sorted(layers_dict.keys())
-    num_layers = len(sorted_layer_keys)
+    sorted_layers = sorted(layers_dict.keys())
+    num_layers = len(sorted_layers)
+    max_layer_size = max((len(nodes_in_l) for nodes_in_l in layers_dict.values()), default=1)
 
-    for l_idx, layer_k in enumerate(sorted_layer_keys):
-        x = 0.12 + 0.76 * (l_idx / (num_layers - 1)) if num_layers > 1 else 0.5
+    pos: dict[str, tuple[float, float]] = {}
+    for l_idx, layer_k in enumerate(sorted_layers):
         nodes_in_l = layers_dict[layer_k]
+        if l_idx > 0:
+            def pred_y(nid: str) -> float:
+                preds = [p for p in rev_adj[nid] if (p, nid) not in back_edges]
+                y_vals = [pos[p][1] for p in preds if p in pos]
+                return sum(y_vals) / len(y_vals) if y_vals else 0.0
+            nodes_in_l.sort(key=pred_y, reverse=True)
+
         m = len(nodes_in_l)
+        x = l_idx * dx
         for i, nid in enumerate(nodes_in_l):
-            y = 0.5 if m == 1 else 0.82 - 0.64 * (i / (m - 1))
+            y = 0.0 if m == 1 else ((m - 1) / 2.0 - i) * dy
             pos[nid] = (x, y)
 
+    if return_meta:
+        return pos, back_edges, num_layers, max_layer_size
     return pos
 
 
 def circular_layout(nodes: list[str]) -> dict[str, tuple[float, float]]:
-    """Place nodes along a circle."""
+    """Place nodes along a circle with adaptive radius."""
     n = len(nodes)
     if n == 0:
         return {}
     if n == 1:
-        return {nodes[0]: (0.5, 0.5)}
+        return {nodes[0]: (0.0, 0.0)}
 
+    radius = max(3.5, (n * 3.8) / (2 * np.pi))
     angles = np.linspace(np.pi / 2, 2 * np.pi + np.pi / 2, n, endpoint=False)
-    radius = 0.38
     return {
-        nid: (0.5 + radius * float(np.cos(ang)), 0.5 + radius * float(np.sin(ang)))
+        nid: (radius * float(np.cos(ang)), radius * float(np.sin(ang)))
         for nid, ang in zip(nodes, angles)
     }
 
@@ -134,23 +233,24 @@ def spring_layout(
     iterations: int = 60,
     seed: int = 42,
 ) -> dict[str, tuple[float, float]]:
-    """Fruchterman-Reingold force-directed layout."""
+    """Fruchterman-Reingold force-directed layout with adaptive dimensions."""
     n = len(nodes)
     if n == 0:
         return {}
     if n == 1:
-        return {nodes[0]: (0.5, 0.5)}
+        return {nodes[0]: (0.0, 0.0)}
 
+    np.random.seed(seed)
     angles = np.linspace(0, 2 * np.pi, n, endpoint=False)
-    pos = np.column_stack([np.cos(angles), np.sin(angles)]) * 0.45 + 0.5
+    radius = max(3.0, np.sqrt(n) * 2.5)
+    pos = np.column_stack([np.cos(angles), np.sin(angles)]) * radius
     node_idx = {nid: i for i, nid in enumerate(nodes)}
 
-    k = 1.0 / np.sqrt(n)
-    temp = 0.15
+    k = max(2.5, np.sqrt(radius * radius / n))
+    temp = radius * 0.2
 
     for _ in range(iterations):
         disp = np.zeros_like(pos)
-        # Repulsion
         for i in range(n):
             for j in range(i + 1, n):
                 delta = pos[i] - pos[j]
@@ -159,7 +259,6 @@ def spring_layout(
                 d = (delta / dist) * force
                 disp[i] += d
                 disp[j] -= d
-        # Attraction
         for src, tgt in edges:
             if src in node_idx and tgt in node_idx:
                 i, j = node_idx[src], node_idx[tgt]
@@ -174,13 +273,6 @@ def spring_layout(
         pos += (disp / length) * np.minimum(length, temp)
         temp *= 0.95
 
-    # Normalize into [0.12, 0.88]
-    min_c = pos.min(axis=0)
-    max_c = pos.max(axis=0)
-    diff = max_c - min_c
-    diff[diff == 0] = 1.0
-    pos = 0.12 + 0.76 * (pos - min_c) / diff
-
     return {nodes[i]: (float(pos[i, 0]), float(pos[i, 1])) for i in range(n)}
 
 
@@ -189,22 +281,23 @@ def draw_system(
     save_path: str | Path | None = None,
     show: bool = True,
     ax: Any = None,
-    figsize: tuple[float, float] = (13, 7),
+    figsize: tuple[float, float] | None = None,
     title: str | None = None,
     layout: str = "auto",
     node_details: bool = True,
 ) -> Any:
-    """Illustrate a System graph using matplotlib.
+    """Illustrate a System graph using matplotlib with automatic scaling for arbitrary system sizes.
 
     Args:
         system: The System instance containing machines, chests, and pipes.
         save_path: Optional file path to save the rendered figure (e.g. "system.png").
         show: If True, calls ``plt.show()``.
         ax: An existing matplotlib Axes to draw on. If None, a new figure is created.
-        figsize: Size of the figure when creating a new plot.
+        figsize: Size of the figure when creating a new plot. If None, dynamically
+            computed to encompass the system scale cleanly without overlaps.
         title: Optional plot title. Defaults to an overview summary.
         layout: "auto", "hierarchical", "spring", or "circular".
-        node_details: If True, includes extra details (duration, buffer/slot status).
+        node_details: If True, includes operational details (duration, buffer/slot status).
 
     Returns:
         The matplotlib Axes object containing the illustration.
@@ -215,99 +308,74 @@ def draw_system(
     from .chest import Chest
     from .machine import Machine
 
-    # Setup figure and axis
-    if ax is None:
-        fig, ax = plt.subplots(figsize=figsize)
-    else:
-        fig = ax.figure
-
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    ax.axis("off")
-
     node_ids = [n.id for n in system.nodes]
     edge_pairs = [(e.source, e.target) for e in system.edges]
 
     if not node_ids:
+        if ax is None:
+            fig, ax = plt.subplots(figsize=figsize or (8, 4))
         ax.text(0.5, 0.5, "System has no nodes to display", ha="center", va="center", fontsize=12)
+        ax.axis("off")
+        if save_path:
+            ax.figure.savefig(save_path, dpi=150, bbox_inches="tight")
         if show:
             plt.show()
         return ax
 
-    # Determine layout
     source_ids = {c.id for c in system.chests if c.is_source}
     chosen_layout = layout.lower()
     if chosen_layout == "auto":
-        chosen_layout = "hierarchical" if _is_dag(node_ids, edge_pairs) else "spring"
+        chosen_layout = "hierarchical"
+
+    dx = 4.4
+    dy = 2.4
+    back_edges: set[tuple[str, str]] = set()
+    num_layers = 1
+    max_layer_size = 1
 
     if chosen_layout == "hierarchical":
-        pos = hierarchical_layout(node_ids, edge_pairs, source_nodes=source_ids)
+        pos, back_edges, num_layers, max_layer_size = hierarchical_layout(
+            node_ids, edge_pairs, source_nodes=source_ids, dx=dx, dy=dy, return_meta=True
+        )
     elif chosen_layout == "circular":
         pos = circular_layout(node_ids)
     elif chosen_layout == "spring":
         pos = spring_layout(node_ids, edge_pairs)
     else:
-        pos = hierarchical_layout(node_ids, edge_pairs, source_nodes=source_ids)
-
-    # 1. Draw Edges (Pipes)
-    for edge in system.edges:
-        if edge.source not in pos or edge.target not in pos:
-            continue
-
-        x1, y1 = pos[edge.source]
-        x2, y2 = pos[edge.target]
-
-        # Determine pipe color
-        pipe_id = getattr(edge, "pipe_id", "")
-        pipe_color = "#607D8B"
-        for key, color in PIPE_COLORS.items():
-            if pipe_id.startswith(key):
-                pipe_color = color
-                break
-
-        arrow = FancyArrowPatch(
-            (x1, y1),
-            (x2, y2),
-            arrowstyle="-|>",
-            mutation_scale=18,
-            shrinkA=68,
-            shrinkB=68,
-            linewidth=2.4,
-            color=pipe_color,
-            zorder=2,
+        pos, back_edges, num_layers, max_layer_size = hierarchical_layout(
+            node_ids, edge_pairs, source_nodes=source_ids, dx=dx, dy=dy, return_meta=True
         )
-        ax.add_patch(arrow)
 
-        # Label along the edge
-        dx, dy = x2 - x1, y2 - y1
-        dist = np.hypot(dx, dy)
-        if dist > 1e-4:
-            angle = np.degrees(np.arctan2(dy, dx))
-            if angle > 90:
-                angle -= 180
-            elif angle < -90:
-                angle += 180
+    xs = [p[0] for p in pos.values()]
+    ys = [p[1] for p in pos.values()]
+    min_x, max_x = min(xs), max(xs)
+    min_y, max_y = min(ys), max(ys)
 
-            offset = 0.052
-            nx, ny = -dy / dist, dx / dist
-            lx = (x1 + x2) / 2 + nx * offset
-            ly = (y1 + y2) / 2 + ny * offset
+    margin_x = 2.2
+    margin_y = 1.4
+    x_lim = (min_x - margin_x, max_x + margin_x)
+    y_lim = (min_y - margin_y, max_y + margin_y)
 
-            pipe_label = getattr(edge, "name", "Pipe").replace(" Transport Pipe", " Pipe")
-            ax.text(
-                lx,
-                ly,
-                pipe_label,
-                ha="center",
-                va="center",
-                rotation=angle,
-                fontsize=8,
-                color="#37474F",
-                bbox=dict(boxstyle="round,pad=0.2", facecolor="#FFFFFF", edgecolor="#CFD8DC", alpha=0.92),
-                zorder=3,
-            )
+    if figsize is None:
+        if chosen_layout == "hierarchical":
+            fig_w = max(12.0, min(42.0, (num_layers * 3.4) + 2.0))
+            fig_h = max(6.0, min(24.0, (max_layer_size * 2.2) + 2.5))
+        else:
+            fig_w = max(12.0, min(36.0, (max_x - min_x) * 1.1 + 4.0))
+            fig_h = max(8.0, min(28.0, (max_y - min_y) * 1.1 + 4.0))
+        figsize = (fig_w, fig_h)
 
-    # 2. Draw Nodes
+    if ax is None:
+        fig, ax = plt.subplots(figsize=figsize)
+    else:
+        fig = ax.figure
+
+    ax.set_xlim(x_lim)
+    ax.set_ylim(y_lim)
+    ax.axis("off")
+
+    # 1. Draw Nodes first
+    node_artists: dict[str, Any] = {}
     for node in system.nodes:
         x, y = pos[node.id]
 
@@ -323,8 +391,12 @@ def draw_system(
                 sub = f"Sink ({occupied}/27 slots)"
         elif isinstance(node, Machine):
             base_type = getattr(node, "id", "").split("_")[0]
-            ec = MACHINE_BORDER_COLORS.get(base_type, "#7B1FA2")
-            fc, tc = "#F3E5F5", "#4A148C"
+            if base_type == "auto" and "workbench" in node.id:
+                base_type = "auto_workbench"
+            colors = MACHINE_COLORS.get(base_type, DEFAULT_MACHINE_COLOR)
+            ec = colors["ec"]
+            fc = colors["fc"]
+            tc = colors["tc"]
             sub = (
                 f"{node.duration_ticks}t ({node.duration_ticks / 20:.1f}s) | "
                 f"In:{len(node.input_buffer)}/{node.num_input_slots} "
@@ -338,7 +410,7 @@ def draw_system(
         if node_details and sub:
             txt += f"\n{sub}"
 
-        ax.text(
+        t_art = ax.text(
             x,
             y,
             txt,
@@ -347,9 +419,143 @@ def draw_system(
             fontsize=8.5,
             color=tc,
             weight="bold",
-            bbox=dict(boxstyle="round,pad=0.5", facecolor=fc, edgecolor=ec, lw=1.8),
+            bbox=dict(boxstyle="round,pad=0.45", facecolor=fc, edgecolor=ec, lw=1.8),
             zorder=4,
         )
+        node_artists[node.id] = t_art
+
+    # Compute bounding boxes in data coordinates
+    try:
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+    except Exception:
+        renderer = None
+
+    node_half_dims: dict[str, tuple[float, float]] = {}
+    for nid, t_art in node_artists.items():
+        if renderer is not None:
+            bb = t_art.get_window_extent(renderer=renderer)
+            data_bb = bb.transformed(ax.transData.inverted())
+            node_half_dims[nid] = (data_bb.width / 2.0, data_bb.height / 2.0)
+        else:
+            node_half_dims[nid] = (0.9, 0.45)
+
+    # 2. Draw Edges (Pipes)
+    edge_counts: dict[tuple[str, str], int] = defaultdict(int)
+    for edge in system.edges:
+        edge_counts[(edge.source, edge.target)] += 1
+
+    edge_occurrences: dict[tuple[str, str], int] = defaultdict(int)
+
+    for edge in system.edges:
+        if edge.source not in pos or edge.target not in pos:
+            continue
+
+        x1, y1 = pos[edge.source]
+        x2, y2 = pos[edge.target]
+        hw1, hh1 = node_half_dims.get(edge.source, (0.9, 0.45))
+        hw2, hh2 = node_half_dims.get(edge.target, (0.9, 0.45))
+
+        start_x, start_y = _intersect_box(x1, y1, hw1, hh1, x2, y2)
+        end_x, end_y = _intersect_box(x2, y2, hw2, hh2, x1, y1)
+
+        pipe_id = getattr(edge, "pipe_id", "")
+        pipe_color = "#607D8B"
+        for key, color in PIPE_COLORS.items():
+            if pipe_id.startswith(key):
+                pipe_color = color
+                break
+
+        is_back = (edge.source, edge.target) in back_edges or (end_x <= start_x)
+        idx_occurrence = edge_occurrences[(edge.source, edge.target)]
+        edge_occurrences[(edge.source, edge.target)] += 1
+        total_for_pair = edge_counts[(edge.source, edge.target)]
+
+        pipe_label = _shorten_pipe_label(getattr(edge, "name", "Pipe"))
+
+        if is_back:
+            arc_rad = -0.35 if (start_x >= end_x) else 0.35
+            if total_for_pair > 1:
+                arc_rad += (idx_occurrence - (total_for_pair - 1) / 2.0) * 0.15
+
+            arrow = FancyArrowPatch(
+                (start_x, start_y),
+                (end_x, end_y),
+                connectionstyle=f"arc3,rad={arc_rad}",
+                arrowstyle="-|>",
+                mutation_scale=16,
+                shrinkA=3,
+                shrinkB=3,
+                linewidth=2.2,
+                color=pipe_color,
+                linestyle="--",
+                zorder=2,
+            )
+            ax.add_patch(arrow)
+
+            mx = (start_x + end_x) / 2.0
+            my = min(start_y, end_y) - 0.55 if arc_rad < 0 else max(start_y, end_y) + 0.55
+            ax.text(
+                mx,
+                my,
+                pipe_label,
+                ha="center",
+                va="center",
+                fontsize=7.5,
+                color="#37474F",
+                bbox=dict(boxstyle="round,pad=0.2", facecolor="#FFFFFF", edgecolor="#CFD8DC", alpha=0.92),
+                zorder=3,
+            )
+        else:
+            edx = end_x - start_x
+            edy = end_y - start_y
+            edge_len = np.hypot(edx, edy)
+
+            if edge_len > 0.05:
+                conn_style = "arc3,rad=0"
+                if total_for_pair > 1:
+                    rad = (idx_occurrence - (total_for_pair - 1) / 2.0) * 0.2
+                    conn_style = f"arc3,rad={rad}"
+
+                arrow = FancyArrowPatch(
+                    (start_x, start_y),
+                    (end_x, end_y),
+                    connectionstyle=conn_style,
+                    arrowstyle="-|>",
+                    mutation_scale=16,
+                    shrinkA=2,
+                    shrinkB=3,
+                    linewidth=2.4,
+                    color=pipe_color,
+                    zorder=2,
+                )
+                ax.add_patch(arrow)
+
+                angle = np.degrees(np.arctan2(edy, edx))
+                if angle > 90:
+                    angle -= 180
+                elif angle < -90:
+                    angle += 180
+
+                mx = (start_x + end_x) / 2.0
+                my = (start_y + end_y) / 2.0
+                perp_offset = 0.22
+                nx, ny = -edy / edge_len, edx / edge_len
+                lx = mx + nx * perp_offset
+                ly = my + ny * perp_offset
+
+                ax.text(
+                    lx,
+                    ly,
+                    pipe_label,
+                    ha="center",
+                    va="center",
+                    rotation=angle,
+                    fontsize=7.5,
+                    color="#37474F",
+                    bbox=dict(boxstyle="round,pad=0.2", facecolor="#FFFFFF", edgecolor="#CFD8DC", alpha=0.92),
+                    zorder=3,
+                )
 
     # Title
     if title is None:

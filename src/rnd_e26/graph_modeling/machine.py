@@ -12,14 +12,15 @@ from .item import Item
 from .item_slot import ItemSlot
 
 # Directory containing the machine JSON data files.
-_DATA_DIR = Path(__file__).resolve().parent.parent / "minecraft_data" / "ic2_machines"
+_DATA_DIR = Path(__file__).resolve().parent.parent / "minecraft_data"
 
 
 class Recipe:
-    """A single machine recipe (input → outputs).
+    """A single machine recipe (inputs → outputs).
 
     Attributes:
-        input: The input Item required.
+        input: List of input Items required.
+        inputs: List of input Items required (alias for input).
         outputs: List of output Items produced.
     """
 
@@ -75,7 +76,7 @@ class Machine(Node):
         # Parse recipes
         self.recipes: list[Recipe] = [
             Recipe(
-                [Item(r["input"]["item"], r["input"]["amount"])],
+                [Item(i["item"], i["amount"]) for i in r["input"]],
                 [Item(o["item"], o["amount"]) for o in r["output"]],
             )
             for r in data.get("primary_recipes", [])
@@ -251,34 +252,39 @@ class Machine(Node):
     @classmethod
     def macerator(cls, id: str | None = None) -> Machine:
         """Create a Macerator machine."""
-        return cls._load("ic2_machines_macerator.json", id)
+        return cls._load(Path("ic2_machines") / "ic2_machines_macerator.json", id)
 
     @classmethod
     def electric_furnace(cls, id: str | None = None) -> Machine:
         """Create an Electric Furnace machine."""
-        return cls._load("ic2_machines_electric_furnace.json", id)
+        return cls._load(Path("ic2_machines") / "ic2_machines_electric_furnace.json", id)
 
     @classmethod
     def compressor(cls, id: str | None = None) -> Machine:
         """Create a Compressor machine."""
-        return cls._load("ic2_machines_compressor.json", id)
+        return cls._load(Path("ic2_machines") / "ic2_machines_compressor.json", id)
 
     @classmethod
     def extractor(cls, id: str | None = None) -> Machine:
         """Create an Extractor machine."""
-        return cls._load("ic2_machines_extractor.json", id)
+        return cls._load(Path("ic2_machines") / "ic2_machines_extractor.json", id)
 
     @classmethod
     def induction_furnace(cls, id: str | None = None) -> Machine:
         """Create an Induction Furnace machine."""
-        return cls._load("ic2_machines_induction_furnace.json", id)
+        return cls._load(Path("ic2_machines") / "ic2_machines_induction_furnace.json", id)
 
     @classmethod
     def mass_fabricator(cls, id: str | None = None) -> Machine:
         """Create a Mass Fabricator machine."""
-        return cls._load("ic2_machines_mass_fabricator.json", id)
+        return cls._load(Path("ic2_machines") / "ic2_machines_mass_fabricator.json", id)
 
     @classmethod
     def recycler(cls, id: str | None = None) -> Machine:
         """Create a Recycler machine."""
-        return cls._load("ic2_machines_recycler.json", id)
+        return cls._load(Path("ic2_machines") / "ic2_machines_recycler.json", id)
+
+    @classmethod
+    def auto_workbench(cls, id: str | None = None) -> Machine:
+        """Create an Auto Workbench machine"""
+        return cls._load(Path("buildcraft_machines") / "buildcraft_machines_auto_workbench.json", id)

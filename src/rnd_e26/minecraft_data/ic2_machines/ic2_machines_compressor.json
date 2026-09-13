@@ -25,22 +25,40 @@
   ],
   "primary_recipes": [
     {
-      "input": {
-        "item": "coal",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "coal_ball",
+          "amount": 1
+        }
+      ],
       "output": [
         {
-          "item": "diamond",
+          "item": "compressed_coal_ball",
           "amount": 1
         }
       ]
     },
     {
-      "input": {
-        "item": "copper_ingot",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "coal_chunk",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "industrial_diamond",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "copper_plate",
@@ -49,10 +67,12 @@
       ]
     },
     {
-      "input": {
-        "item": "snowball",
-        "amount": 4
-      },
+      "input": [
+        {
+          "item": "snowball",
+          "amount": 4
+        }
+      ],
       "output": [
         {
           "item": "ice",
@@ -61,10 +81,12 @@
       ]
     },
     {
-      "input": {
-        "item": "iron_ingot",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "iron_plate",

@@ -148,7 +148,7 @@ class System(Graph, DefaultSystemsMixin):
         save_path: str | Any = None,
         show: bool = True,
         ax: Any = None,
-        figsize: tuple[float, float] = (13, 7),
+        figsize: tuple[float, float] | None = None,
         title: str | None = None,
         layout: str = "auto",
         node_details: bool = True,
@@ -159,7 +159,8 @@ class System(Graph, DefaultSystemsMixin):
             save_path: Optional file path to save the rendered figure.
             show: Whether to call ``plt.show()``. Defaults to True.
             ax: Optional existing matplotlib Axes to draw onto.
-            figsize: Figure size when creating a new plot.
+            figsize: Figure size when creating a new plot. If None,
+                automatically computed to encompass the system size.
             title: Optional custom plot title.
             layout: Layout algorithm: "auto", "hierarchical", "spring", or "circular".
             node_details: Whether to display operational details in node boxes.

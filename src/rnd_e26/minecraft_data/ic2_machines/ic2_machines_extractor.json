@@ -25,10 +25,12 @@
   ],
   "primary_recipes": [
     {
-      "input": {
-        "item": "sticky_resin",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "sticky_resin",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "rubber",
@@ -37,10 +39,12 @@
       ]
     },
     {
-      "input": {
-        "item": "rubber_wood",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "rubber_wood",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "rubber",
@@ -49,10 +53,12 @@
       ]
     },
     {
-      "input": {
-        "item": "fuel_can",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "fuel_can",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "biofuel_can",

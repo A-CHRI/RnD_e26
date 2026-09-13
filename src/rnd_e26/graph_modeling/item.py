@@ -52,14 +52,19 @@ class Item:
         return cls("stone", amount=amount, max_amount=max_amount)
 
     @classmethod
+    def gravel(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create a Gravel item stack."""
+        return cls("gravel", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def flint(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create a Flint item stack."""
+        return cls("flint", amount=amount, max_amount=max_amount)
+
+    @classmethod
     def iron_ore(cls, amount: int = 1, max_amount: int = 64) -> Item:
         """Create an Iron Ore item stack."""
         return cls("iron_ore", amount=amount, max_amount=max_amount)
-
-    @classmethod
-    def crushed_iron_ore(cls, amount: int = 1, max_amount: int = 64) -> Item:
-        """Create a Crushed Iron Ore item stack (output of Macerator)."""
-        return cls("crushed_iron_ore", amount=amount, max_amount=max_amount)
 
     @classmethod
     def iron_dust(cls, amount: int = 1, max_amount: int = 64) -> Item:
@@ -70,3 +75,33 @@ class Item:
     def iron_ingot(cls, amount: int = 1, max_amount: int = 64) -> Item:
         """Create an Iron Ingot item stack."""
         return cls("iron_ingot", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def coal(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create a Coal item stack."""
+        return cls("coal", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def coal_dust(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create a Coal Dust item stack."""
+        return cls("coal_dust", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def coal_ball(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create a Coal Ball item stack."""
+        return cls("coal_ball", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def compressed_coal_ball(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create a Compressed Coal Ball item stack."""
+        return cls("compressed_coal_ball", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def coal_chunk(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create a Coal Chunk item stack."""
+        return cls("coal_chunk", amount=amount, max_amount=max_amount)
+
+    @classmethod
+    def industrial_diamond(cls, amount: int = 1, max_amount: int = 64) -> Item:
+        """Create a Industrial Diamond item stack."""
+        return cls("industrial_diamond", amount=amount, max_amount=max_amount)

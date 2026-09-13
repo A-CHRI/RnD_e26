@@ -23,10 +23,12 @@
   ],
   "primary_recipes": [
     {
-      "input": {
-        "item": "iron_dust",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "iron_dust",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "iron_ingot",
@@ -35,10 +37,12 @@
       ]
     },
     {
-      "input": {
-        "item": "gold_dust",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "gold_dust",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "gold_ingot",
@@ -47,10 +51,12 @@
       ]
     },
     {
-      "input": {
-        "item": "copper_dust",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "copper_dust",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "copper_ingot",
@@ -59,10 +65,12 @@
       ]
     },
     {
-      "input": {
-        "item": "tin_dust",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "tin_dust",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "tin_ingot",
@@ -71,10 +79,12 @@
       ]
     },
     {
-      "input": {
-        "item": "cobblestone",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "cobblestone",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "stone",
@@ -83,10 +93,12 @@
       ]
     },
     {
-      "input": {
-        "item": "sand",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "sand",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "glass",
@@ -95,10 +107,12 @@
       ]
     },
     {
-      "input": {
-        "item": "clay_ball",
-        "amount": 1
-      },
+      "input": [
+        {
+          "item": "clay_ball",
+          "amount": 1
+        }
+      ],
       "output": [
         {
           "item": "brick",

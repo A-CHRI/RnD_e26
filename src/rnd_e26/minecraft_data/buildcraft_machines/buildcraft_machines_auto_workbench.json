@@ -1,0 +1,80 @@
+{
+  "id": "auto_workbench",
+  "name": "Auto Workbench",
+  "mod": "BuildCraft",
+  "tier": 1,
+  "energy_required": false,
+  "energy_type": "None",
+  "internal_energy_buffer_mj": 0,
+  "base_specs": {
+    "duration_ticks": 0,
+    "duration_seconds": 0.0,
+    "energy_per_tick": 0,
+    "description": "Crafting is instantaneous upon item extraction from adjacent pipes, wooden extraction pipes, or adjacent inventories."
+  },
+  "overclocker_support": false,
+  "supported_upgrades": [],
+  "primary_recipes": [
+    {
+        "input": [
+            {
+                "item": "coal_dust",
+                "amount": 8
+            },
+            {
+                "item": "flint",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "coal_ball",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "compressed_coal_ball",
+                "amount": 8
+            }
+        ],
+        "output": [
+            {
+                "item": "coal_chunk",
+                "amount": 1
+            }
+        ]
+    }
+  ],
+  "inventory": {
+    "input_slots": 9,
+    "output_slots": 1,
+    "recipe_matrix_type": "3x3 ghost/template grid with shared input inventory"
+  },
+  "piping_sidedness": {
+    "input": [
+      "top",
+      "bottom",
+      "north",
+      "south",
+      "east",
+      "west"
+    ],
+    "output": [
+      "top",
+      "bottom",
+      "north",
+      "south",
+      "east",
+      "west"
+    ],
+    "extraction_mechanism": "Requires a Wooden Transport Pipe powered by an Engine (e.g., Redstone Engine) or an external item extraction pipe/gate attached to any valid face."
+  },
+  "mechanics": {
+    "recipe_storage": "Retains recipe pattern in the 3x3 grid; does not consume the template items when depleted.",
+    "pipe_behavior": "Items inserted via pipes match any open matching slot in the configured 3x3 recipe grid. Excess or mismatched items are rejected.",
+    "adjacent_inventory_pulling": true
+  }
+}
