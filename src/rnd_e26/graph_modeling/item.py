@@ -237,31 +237,31 @@ class Item:
         return cls("hv_cable", amount=amount, max_amount=max_amount)
 
     @classmethod
-    def lv_transformer(cls, amount: int = 1, max_amount: int = 1) -> Item:
+    def lv_transformer(cls, amount: int = 1, max_amount: int = 64) -> Item:
         """Create an LV Transformer item stack."""
         return cls("lv_transformer", amount=amount, max_amount=max_amount)
 
     @classmethod
-    def mv_transformer(cls, amount: int = 1, max_amount: int = 1) -> Item:
+    def mv_transformer(cls, amount: int = 1, max_amount: int = 64) -> Item:
         """Create an MV Transformer item stack."""
         return cls("mv_transformer", amount=amount, max_amount=max_amount)
 
     @classmethod
-    def hv_transformer(cls, amount: int = 1, max_amount: int = 1) -> Item:
+    def hv_transformer(cls, amount: int = 1, max_amount: int = 64) -> Item:
         """Create an HV Transformer item stack."""
         return cls("hv_transformer", amount=amount, max_amount=max_amount)
 
     @classmethod
-    def low_voltage_solar_array(cls, amount: int = 1, max_amount: int = 1) -> Item:
+    def low_voltage_solar_array(cls, amount: int = 1, max_amount: int = 64) -> Item:
         """Create a Low Voltage Solar Array item stack."""
         return cls("low_voltage_solar_array", amount=amount, max_amount=max_amount)
 
     @classmethod
-    def medium_voltage_solar_array(cls, amount: int = 1, max_amount: int = 1) -> Item:
+    def medium_voltage_solar_array(cls, amount: int = 1, max_amount: int = 64) -> Item:
         """Create a Medium Voltage Solar Array item stack."""
         return cls("medium_voltage_solar_array", amount=amount, max_amount=max_amount)
 
     @classmethod
-    def hv_solar_array(cls, amount: int = 1, max_amount: int = 1) -> Item:
+    def hv_solar_array(cls, amount: int = 1, max_amount: int = 64) -> Item:
         """Create an HV Solar Array item stack."""
         return cls("hv_solar_array", amount=amount, max_amount=max_amount)

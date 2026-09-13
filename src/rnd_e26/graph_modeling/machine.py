@@ -308,4 +308,49 @@ class Machine(Node):
     @classmethod
     def auto_workbench(cls, id: str | None = None) -> Machine:
         """Create an Auto Workbench machine"""
-        return cls._load(Path("buildcraft_machines") / "buildcraft_machines_auto_workbench.json", id)
+        return AutoWorkbench._load(Path("buildcraft_machines") / "buildcraft_machines_auto_workbench.json", id)
+
+class AutoWorkbench(Machine):
+    """An Auto Workbench that only accepts one stack per assigned input in its recipe."""
+
+    def __init__(self, data: dict[str, Any], id: str | None = None) -> None:
+        super().__init__(data, id=id)
+
+    @property
+    def valid_input_ids(self) -> set[str]:
+        """Set of item IDs that are valid inputs for this workbench's recipes."""
+        return {req.id for r in self.recipes for req in r.input}
+
+    def can_accept_input(self, item: Item) -> bool:
+        """Only accept an item if it belongs to the recipe and hasn't already filled a stack."""
+        if item.id not in self.valid_input_ids:
+            return False
+
+        # 1. If this item already occupies a slot, accept only if that slot is not full
+        for slot in self.input_slots:
+            if not slot.is_empty and slot.item is not None and slot.item.id == item.id:
+                return not slot.is_full
+
+        # 2. If this item does not occupy a slot yet, accept if an empty slot is available
+        return any(slot.is_empty for slot in self.input_slots)
+
+    def add_input(self, item: Item) -> int:
+        """Add item into input slots, allowing at most 1 slot per recipe input."""
+        if item.id not in self.valid_input_ids:
+            return 0
+
+        initial_amount = item.amount
+
+        # 1. Stack into matching non-empty slot if it exists
+        for slot in self.input_slots:
+            if not slot.is_empty and slot.item is not None and slot.item.id == item.id:
+                slot.add(item)
+                return initial_amount - item.amount
+
+        # 2. If not found in any slot yet, place into the first empty slot
+        for slot in self.input_slots:
+            if slot.is_empty:
+                slot.add(item)
+                return initial_amount - item.amount
+
+        return 0

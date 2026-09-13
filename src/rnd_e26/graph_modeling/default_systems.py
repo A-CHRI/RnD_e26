@@ -55,8 +55,8 @@ class DefaultSystemsMixin:
     def coal_to_diamond_line(cls: type[System]) -> System:
         """Create a Coal -> Diamond processing line"""
         s = cls()
-        coal_source = Chest(items=[Item.coal(64)]*27, is_source=True)
-        gravel_source = Chest(items=[Item.gravel(64)]*27, is_source=True)
+        coal_source = Chest(items=[Item.coal(64)]*500, is_source=True)
+        gravel_source = Chest(items=[Item.gravel(64)]*500, is_source=True)
 
         coal_mac = Machine.macerator()
         gravel_mac = Machine.macerator()
@@ -122,15 +122,15 @@ class DefaultSystemsMixin:
         # ==============================================================
         # Source Chests (all infinite supply)
         # ==============================================================
-        cobble_src = Chest(items=[Item.cobblestone(64)] * 27, is_source=True)
-        copper_ore_src = Chest(items=[Item.copper_ore(64)] * 27, is_source=True)
-        sticky_resin_src = Chest(items=[Item.sticky_resin(64)] * 27, is_source=True)
-        iron_ore_src = Chest(items=[Item.iron_ore(64)] * 27, is_source=True)
-        redstone_src = Chest(items=[Item.redstone(64)] * 27, is_source=True)
-        coal_src = Chest(items=[Item.coal(64)] * 27, is_source=True)
-        tin_ore_src = Chest(items=[Item.tin_ore(64)] * 27, is_source=True)
-        gold_ore_src = Chest(items=[Item.gold_ore(64)] * 27, is_source=True)
-        wood_src = Chest(items=[Item.wood_planks(64)] * 27, is_source=True)
+        cobble_src = Chest(items=[Item.cobblestone(64)] * 500, is_source=True)
+        copper_ore_src = Chest(items=[Item.copper_ore(64)] * 500, is_source=True)
+        sticky_resin_src = Chest(items=[Item.sticky_resin(64)] * 500, is_source=True)
+        iron_ore_src = Chest(items=[Item.iron_ore(64)] * 500, is_source=True)
+        redstone_src = Chest(items=[Item.redstone(64)] * 500, is_source=True)
+        coal_src = Chest(items=[Item.coal(64)] * 500, is_source=True)
+        tin_ore_src = Chest(items=[Item.tin_ore(64)] * 500, is_source=True)
+        gold_ore_src = Chest(items=[Item.gold_ore(64)] * 500, is_source=True)
+        wood_src = Chest(items=[Item.wood_planks(64)] * 500, is_source=True)
 
         for chest in [cobble_src, copper_ore_src, sticky_resin_src,
                       iron_ore_src, redstone_src, coal_src,

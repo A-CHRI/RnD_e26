@@ -42,7 +42,7 @@ class Chest(Node):
         label = "Source Chest" if is_source else "Sink Chest"
         super().__init__(id=id, label=label)
 
-        self.slots: list[ItemSlot] = [ItemSlot() for _ in range(27)]
+        self.slots: list[ItemSlot] = [ItemSlot() for _ in range(500)]
         self.is_source: bool = is_source
 
         if items:

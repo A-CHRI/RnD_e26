@@ -116,14 +116,18 @@ class System(Graph, DefaultSystemsMixin):
         Order of operations:
 
         1. **Transport** – each pipe moves one item from its source's
-           output to its target's input.
+           output to its target's input. Successfully transporting pipes
+           are moved to the back of the edge map for round-robin distribution.
         2. **Process** – each machine ticks its internal state.
         """
-        # Phase 1: Transport items through pipes
-        for pipe in self.pipes:
+        # Phase 1: Transport items through pipes (snapshot copy to allow reordering)
+        for pipe in list(self.pipes):
             src = self.get_node(pipe.source)
             tgt = self.get_node(pipe.target)
-            pipe.transport(src, tgt)
+            if pipe.transport(src, tgt):
+                key = (pipe.source, pipe.target)
+                if key in self.edge_map:
+                    self.edge_map[key] = self.edge_map.pop(key)
 
         # Phase 2: Tick every machine
         for machine in self.machines:
