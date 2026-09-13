@@ -84,10 +84,10 @@ class Pipe(Edge):
 
         # 1. Determine candidate item from source
         item_candidate: Item | None = None
-        src_slot: ItemSlot | None = None
+        src_slot = None
 
-        # For every outputtable slot get the first non-empty one
-        for slot in src.output_slots:
+        slots = getattr(src, "output_slots", getattr(src, "slots", []))
+        for slot in slots:
             if not slot.is_empty and slot.item is not None:
                 src_slot = slot
                 item_candidate = Item(slot.item.id, 1, slot.item.max_amount)
@@ -98,14 +98,23 @@ class Pipe(Edge):
 
         # 2. Try to deliver to target
         accepted = False
-        if tgt.can_accept_input(item_candidate):
-            tgt.add_input(item_candidate)
-            accepted = True
+        if hasattr(tgt, "can_accept_input"):
+            if tgt.can_accept_input(item_candidate):
+                tgt.add_input(item_candidate)
+                accepted = True
+        elif hasattr(tgt, "can_accept"):
+            if tgt.can_accept(item_candidate):
+                tgt.add_item(item_candidate)
+                accepted = True
 
         # 3. Consume from source if delivered and not an infinite source
         if accepted:
-            src_slot.take(1)
+            if isinstance(src, Chest) and src.is_source:
+                pass  # Infinite source does not deplete
+            else:
+                src_slot.take(1)
             return True
+
         return False
 
     _transport = transport

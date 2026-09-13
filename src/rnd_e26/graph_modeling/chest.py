@@ -12,13 +12,13 @@ class Chest(Node):
 
     A Minecraft chest contains exactly 27 item slots.
 
-    A **source** chest provides an infinite supply of its configured
+    A **source** chest provides a supply of items.
     items (like a creative-mode chest). A **sink** chest simply
     accumulates items across its 27 slots.
 
     Attributes:
         slots: List of exactly 27 ItemSlot objects.
-        is_source: ``True`` for an infinite-supply source, ``False``
+        is_source: ``True`` for a supply source, ``False``
             for a collection sink.
     """
 
@@ -54,9 +54,27 @@ class Chest(Node):
         """All non-empty Item stacks currently stored in this chest."""
         return [slot.item for slot in self.slots if not slot.is_empty and slot.item is not None]
 
+    @property
+    def input_slots(self) -> list[ItemSlot]:
+        """All inventory slots accessible for input."""
+        return self.slots
+
+    @property
+    def output_slots(self) -> list[ItemSlot]:
+        """All inventory slots accessible for extraction."""
+        return self.slots
+
     def can_accept(self, item: Item) -> bool:
         """Check if any slot in the chest can accept this item."""
         return any(slot.can_accept(item) for slot in self.slots)
+
+    def can_accept_input(self, item: Item) -> bool:
+        """Alias for can_accept."""
+        return self.can_accept(item)
+
+    def add_input(self, item: Item) -> int:
+        """Alias for add_item."""
+        return self.add_item(item)
 
     def add_item(self, item: Item) -> int:
         """Add item to this chest across its 27 slots, stacking into existing stacks first.
@@ -83,18 +101,4 @@ class Chest(Node):
 
     def __repr__(self) -> str:
         return f"Chest(id={self.id!r}, is_source={self.is_source}, items={len(self.items)})"
-
-    # ------------------------------------------------------------------
-    # Machine Generalization functions
-    # ------------------------------------------------------------------
-
-    @property
-    def output_slots(self) -> list[ItemSlot]:
-        return self.slots
-
-    def can_accept_input(self, item_candidate: Item):
-        self.can_accept(item_candidate)
-
-    def add_input(self, item_candidate: Item):
-        self.add_item(item_candidate)
 

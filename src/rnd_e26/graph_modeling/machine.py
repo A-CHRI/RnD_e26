@@ -67,21 +67,19 @@ class Machine(Node):
         self.inventory: dict[str, Any] = data.get("inventory", {})
         self.num_input_slots: int = self.inventory.get("input_slots", 1)
         self.num_output_slots: int = self.inventory.get("output_slots", 1)
-        self.num_upgrade_slots: int = self.inventory.get("upgrade_slots", 0)
-        self.num_charge_slots: int = self.inventory.get("charge_slots", 0)
 
         # Inventory slots as ItemSlot instances
         self.input_slots: list[ItemSlot] = [ItemSlot() for _ in range(self.num_input_slots)]
         self.output_slots: list[ItemSlot] = [ItemSlot() for _ in range(self.num_output_slots)]
-        self.upgrade_slots: list[ItemSlot] = [ItemSlot() for _ in range(self.num_upgrade_slots)]
-        self.charge_slots: list[ItemSlot] = [ItemSlot() for _ in range(self.num_charge_slots)]
 
         # Parse recipes
-        self.recipes: list[Recipe] = []
-        for r in data.get("primary_recipes", []):
-            inps = [Item(r["input"]["item"], r["input"]["amount"])]
-            outs = [Item(o["item"], o["amount"]) for o in r["output"]]
-            self.recipes.append(Recipe(inps, outs))
+        self.recipes: list[Recipe] = [
+            Recipe(
+                [Item(r["input"]["item"], r["input"]["amount"])],
+                [Item(o["item"], o["amount"]) for o in r["output"]],
+            )
+            for r in data.get("primary_recipes", [])
+        ]
 
         # Keep the full raw dict for any extra / machine-specific fields.
         self.raw: dict[str, Any] = data
@@ -107,6 +105,27 @@ class Machine(Node):
     # Buffer & Slot Management
     # ------------------------------------------------------------------
 
+    @staticmethod
+    def _add_to_slots(slots: list[ItemSlot], item: Item) -> int:
+        """Helper to add an item to a list of slots, stacking before occupying empty slots."""
+        initial_amount = item.amount
+
+        # 1. Stack into matching non-empty slots
+        for slot in slots:
+            if not slot.is_empty and slot.item is not None and slot.item.id == item.id:
+                slot.add(item)
+                if item.amount <= 0:
+                    return initial_amount
+
+        # 2. Place into empty slots
+        for slot in slots:
+            if slot.is_empty:
+                slot.add(item)
+                if item.amount <= 0:
+                    return initial_amount
+
+        return initial_amount - item.amount
+
     def can_accept_input(self, item: Item) -> bool:
         """Check if any input slot can accept this item."""
         return any(slot.can_accept(item) for slot in self.input_slots)
@@ -116,23 +135,14 @@ class Machine(Node):
 
         Returns the number of items successfully added.
         """
-        initial_amount = item.amount
+        return self._add_to_slots(self.input_slots, item)
 
-        # 1. Stack into matching non-empty slots
-        for slot in self.input_slots:
-            if not slot.is_empty and slot.item is not None and slot.item.id == item.id:
-                slot.add(item)
-                if item.amount <= 0:
-                    return initial_amount
+    def add_output(self, item: Item) -> int:
+        """Add as much of item as possible into output slots.
 
-        # 2. Place into empty slots
-        for slot in self.input_slots:
-            if slot.is_empty:
-                slot.add(item)
-                if item.amount <= 0:
-                    return initial_amount
-
-        return initial_amount - item.amount
+        Returns the number of items successfully added.
+        """
+        return self._add_to_slots(self.output_slots, item)
 
     def can_accept_outputs(self, outputs: list[Item]) -> bool:
         """Check if all items in outputs can fit into output_slots."""
@@ -163,29 +173,6 @@ class Machine(Node):
             if remaining > 0:
                 return False
         return True
-
-    def add_output(self, item: Item) -> int:
-        """Add as much of item as possible into output slots.
-
-        Returns the number of items successfully added.
-        """
-        initial_amount = item.amount
-
-        # 1. Stack into matching non-empty slots
-        for slot in self.output_slots:
-            if not slot.is_empty and slot.item is not None and slot.item.id == item.id:
-                slot.add(item)
-                if item.amount <= 0:
-                    return initial_amount
-
-        # 2. Place into empty slots
-        for slot in self.output_slots:
-            if slot.is_empty:
-                slot.add(item)
-                if item.amount <= 0:
-                    return initial_amount
-
-        return initial_amount - item.amount
 
     # ------------------------------------------------------------------
     # Simulation
