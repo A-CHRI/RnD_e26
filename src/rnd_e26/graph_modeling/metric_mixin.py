@@ -11,8 +11,10 @@ class MetricMixin:
     computed_throughput: float | None = None
     computed_utilization: float | None = None
     detected_bottleneck: WorkingStatus | None = None
+    working_status: WorkingStatus | None = None
 
     def __init__(self) -> None:
         self.computed_throughput = None
         self.computed_utilization = None
         self.detected_bottleneck = None
+        self.working_status = None

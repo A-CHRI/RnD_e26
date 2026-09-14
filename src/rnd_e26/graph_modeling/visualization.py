@@ -54,6 +54,34 @@ try:
 except ImportError:
     TICKS_PER_SECOND = 20
 
+try:
+    from .metric_mixin import WorkingStatus
+except ImportError:
+    WorkingStatus = None  # type: ignore[assignment]
+
+WORKING_STATUS_STYLES: dict[Any, dict[str, str]] = {}
+if WorkingStatus is not None:
+    WORKING_STATUS_STYLES = {
+        WorkingStatus.Fine: {
+            "ec": "#2E7D32",       # Forest green
+            "fc": "#E8F5E9",       # Soft green
+            "tc": "#1B5E20",
+            "label": "Fine",
+        },
+        WorkingStatus.Congested: {
+            "ec": "#C62828",       # Crimson red
+            "fc": "#FFEBEE",       # Soft red
+            "tc": "#B71C1C",
+            "label": "Congested",
+        },
+        WorkingStatus.Starved: {
+            "ec": "#EF6C00",       # Amber orange
+            "fc": "#FFF3E0",       # Soft orange
+            "tc": "#E65100",
+            "label": "Starved",
+        },
+    }
+
 
 def _shorten_pipe_label(name: str) -> str:
     """Return a compact, readable label for a transport pipe."""
@@ -74,6 +102,9 @@ def _format_pipe_label(edge: Any) -> str:
     ut = getattr(edge, "computed_utilization", None)
     if ut is not None:
         metric_parts.append(f"Util: {ut * 100:.0f}%")
+    st = getattr(edge, "working_status", None)
+    if st is not None and hasattr(st, "name") and st.name != "Fine":
+        metric_parts.append(f"Status: {st.name}")
 
     if metric_parts:
         return f"{base}\n" + " | ".join(metric_parts)
@@ -464,6 +495,8 @@ def draw_system(
     title: str | None = None,
     layout: str = "auto",
     node_details: bool = True,
+    status_legend: bool = True,
+    status_color_mode: str = "card",
 ) -> Any:
     """Illustrate a System graph using matplotlib with automatic scaling for arbitrary system sizes.
 
@@ -477,6 +510,8 @@ def draw_system(
         title: Optional plot title. Defaults to an overview summary.
         layout: "auto", "star", "radial", "hierarchical", "spring", or "circular".
         node_details: If True, includes operational details (duration, buffer/slot status).
+        status_legend: Whether to display a legend explaining working status colors.
+        status_color_mode: How working status colors are applied: "card" (background & border) or "border" (border only).
 
     Returns:
         The matplotlib Axes object containing the illustration.
@@ -486,6 +521,9 @@ def draw_system(
 
     from .chest import Chest
     from .machine import Machine
+
+    if not getattr(system, "flag_working_status", False) and hasattr(system, "compute_working_status") and getattr(system, "flag_throughput", False):
+        system.compute_working_status()
 
     node_ids = [n.id for n in system.nodes]
     edge_pairs = [(e.source, e.target) for e in system.edges]
@@ -510,7 +548,7 @@ def draw_system(
         else:
             chosen_layout = "hierarchical"
 
-    dx = 4.4
+    dx = 4.8
     dy = 2.4
     back_edges: set[tuple[str, str]] = set()
     num_layers = 1
@@ -586,6 +624,7 @@ def draw_system(
     for node in system.nodes:
         x, y = pos[node.id]
 
+        lw = 1.8
         if isinstance(node, Chest):
             if node.is_source:
                 fc, ec, tc = "#E8F5E9", "#2E7D32", "#1B5E20"
@@ -602,13 +641,16 @@ def draw_system(
                     tp_str = f"{tp_s:.2f}/s" if tp_s >= 0.01 else f"{tp_s:.3g}/s"
                     sub += f"\nThroughput: {tp_str}"
         elif isinstance(node, Machine):
-            base_type = getattr(node, "id", "").split("_")[0]
-            if base_type == "auto" and "workbench" in node.id:
-                base_type = "auto_workbench"
+            node_id_parts = getattr(node, "id", "").rsplit("_", 1)
+            base_type = node_id_parts[0] if len(node_id_parts) > 1 else node.id
+            if base_type not in MACHINE_COLORS and hasattr(node, "raw") and isinstance(node.raw, dict) and "id" in node.raw:
+                base_type = node.raw["id"]
+
             colors = MACHINE_COLORS.get(base_type, DEFAULT_MACHINE_COLOR)
             ec = colors["ec"]
             fc = colors["fc"]
             tc = colors["tc"]
+
             sub = (
                 f"{node.duration_ticks}t ({node.duration_ticks / TICKS_PER_SECOND:.1f}s)\n"
                 f"In:{len(node.input_buffer)}/{node.num_input_slots} "
@@ -622,8 +664,22 @@ def draw_system(
             ut = getattr(node, "computed_utilization", None)
             if ut is not None:
                 metric_parts.append(f"Util: {ut * 100:.1f}%")
+
             if metric_parts:
                 sub += f"\n" + " | ".join(metric_parts)
+
+            status = getattr(node, "working_status", None)
+            if status is not None and status in WORKING_STATUS_STYLES:
+                st_info = WORKING_STATUS_STYLES[status]
+                sub += f"\nStatus: {st_info['label']}"
+                if status_color_mode == "border":
+                    ec = st_info["ec"]
+                    lw = 2.6
+                else:  # "card" (default)
+                    ec = st_info["ec"]
+                    fc = st_info["fc"]
+                    tc = "#212121"
+                    lw = 2.4
         else:
             fc, ec, tc = "#ECEFF1", "#455A64", "#263238"
             sub = ""
@@ -641,7 +697,7 @@ def draw_system(
             fontsize=8.5,
             color=tc,
             weight="bold",
-            bbox=dict(boxstyle="round,pad=0.45", facecolor=fc, edgecolor=ec, lw=1.8),
+            bbox=dict(boxstyle="round,pad=0.45", facecolor=fc, edgecolor=ec, lw=lw),
             zorder=4,
         )
         node_artists[node.id] = t_art
@@ -687,6 +743,11 @@ def draw_system(
             if pipe_id.startswith(key):
                 pipe_color = color
                 break
+
+        pipe_status = getattr(edge, "working_status", None)
+        if pipe_status is not None and pipe_status in WORKING_STATUS_STYLES:
+            if getattr(pipe_status, "name", "") == "Congested":
+                pipe_color = WORKING_STATUS_STYLES[pipe_status]["ec"]
 
         is_back = (edge.source, edge.target) in back_edges or (end_x <= start_x)
         idx_occurrence = edge_occurrences[(edge.source, edge.target)]
@@ -843,6 +904,24 @@ def draw_system(
                     bbox=dict(boxstyle="round,pad=0.2", facecolor="#FFFFFF", edgecolor="#CFD8DC", alpha=0.92),
                     zorder=3,
                 )
+
+    # Status Legend
+    if status_legend and any(getattr(n, "working_status", None) is not None for n in system.nodes):
+        from matplotlib.patches import Patch
+
+        legend_elements = [
+            Patch(facecolor="#E8F5E9", edgecolor="#2E7D32", linewidth=2.0, label="Fine (Balanced)"),
+            Patch(facecolor="#FFEBEE", edgecolor="#C62828", linewidth=2.0, label="Congested (Bottleneck)"),
+            Patch(facecolor="#FFF3E0", edgecolor="#EF6C00", linewidth=2.0, label="Starved (Underutilized)"),
+        ]
+        ax.legend(
+            handles=legend_elements,
+            loc="upper right",
+            framealpha=0.92,
+            fontsize=8.5,
+            title="Working Status",
+            title_fontsize=9.5,
+        )
 
     # Title
     if title is None:

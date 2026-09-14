@@ -23,6 +23,7 @@ class System(Graph, DefaultSystemsMixin):
     def __init__(self, bottleneck_threshold: float = 0.05) -> None:
         self.flag_throughput = False
         self.flag_utilization = False
+        self.flag_working_status = False
         self.bottleneck_threshold = bottleneck_threshold
         super().__init__()
 
@@ -94,6 +95,8 @@ class System(Graph, DefaultSystemsMixin):
         title: str | None = None,
         layout: str = "auto",
         node_details: bool = True,
+        status_legend: bool = True,
+        status_color_mode: str = "card",
     ) -> Any:
         """Illustrate the system graph using matplotlib.
 
@@ -106,12 +109,15 @@ class System(Graph, DefaultSystemsMixin):
             title: Optional custom plot title.
             layout: Layout algorithm: "auto", "star", "radial", "hierarchical", "spring", or "circular".
             node_details: Whether to display operational details in node boxes.
+            status_legend: Whether to display a legend explaining working status colors.
+            status_color_mode: How working status colors are applied: "card" (background & border) or "border" (border only).
 
         Returns:
             The matplotlib Axes containing the illustration.
         """
         self.compute_throughput()
         self.compute_utilization()
+        self.compute_working_status()
 
         from .visualization import draw_system
 
@@ -124,6 +130,8 @@ class System(Graph, DefaultSystemsMixin):
             title=title,
             layout=layout,
             node_details=node_details,
+            status_legend=status_legend,
+            status_color_mode=status_color_mode,
         )
 
     # ------------------------------------------------------------------
@@ -172,13 +180,12 @@ class System(Graph, DefaultSystemsMixin):
             raise Exception(f"System has not computed throughput yet.")
 
         for m in self.machines:
-            inputs = [p for p in self.pipes if p.target == m.id]
-            t_input = sum([p.computed_throughput for p in inputs])
-            utilization = min(1, t_input / m.computed_throughput)
+            t_max = 1 if m.duration_ticks == 0 else 1 / m.duration_ticks
+            utilization = m.computed_throughput / t_max
             m.computed_utilization = utilization
 
         for p in self.pipes:
-            p.computed_utilization = min(1.0, p.computed_throughput / 1.0)
+            p.computed_utilization = p.computed_throughput / 1.0
 
         self.flag_utilization = True
 
@@ -188,24 +195,29 @@ class System(Graph, DefaultSystemsMixin):
 
         for m in self.machines:
             inputs = [p for p in self.pipes if p.target == m.id]
-            t_input = sum([p.computed_throughput for p in inputs])
+            t_input = sum([p.computed_throughput or 0.0 for p in inputs])
 
-            max_throughput  = 1 / m.duration_ticks
+            max_throughput = 1.0 if m.duration_ticks == 0 else 1.0 / m.duration_ticks
             diff = max_throughput - t_input
 
             # Check if there is any issues
-            if abs(diff) > self.bottleneck_threshold:
-                if diff < 0: # Congestion
+            if abs(diff) > self.bottleneck_threshold * t_input:
+                if diff < 0:  # Congestion
                     m.working_status = WorkingStatus.Congested
 
-                if diff > 0: # Starvation
+                elif diff > 0:  # Starvation
                     m.working_status = WorkingStatus.Starved
 
             else:
                 m.working_status = WorkingStatus.Fine
 
+            m.detected_bottleneck = m.working_status
+
         for p in self.pipes:
             p.working_status = WorkingStatus.Fine
+            p.detected_bottleneck = WorkingStatus.Fine
+
+        self.flag_working_status = True
 
 
 
