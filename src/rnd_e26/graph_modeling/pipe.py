@@ -6,14 +6,16 @@ import json
 from pathlib import Path
 from typing import Any
 from .item_slot import ItemSlot
+from .metric_mixin import MetricMixin
 
 from .base_graph.edge import Edge
+
 
 # Directory containing the pipe JSON data files.
 _DATA_DIR = Path(__file__).resolve().parent.parent / "minecraft_data" / "buildcraft_pipes"
 
 
-class Pipe(Edge):
+class Pipe(Edge, MetricMixin):
     """A BuildCraft transport pipe modeled as a graph Edge.
 
     In addition to the base ``Edge`` attributes (``source``, ``target``,

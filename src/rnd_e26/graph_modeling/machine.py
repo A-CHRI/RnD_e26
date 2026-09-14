@@ -10,6 +10,7 @@ from typing import Any
 from .base_graph.node import Node
 from .item import Item
 from .item_slot import ItemSlot
+from .metric_mixin import MetricMixin
 
 # Directory containing the machine JSON data files.
 _DATA_DIR = Path(__file__).resolve().parent.parent / "minecraft_data"
@@ -32,7 +33,7 @@ class Recipe:
         return f"Recipe({self.input} -> {self.outputs})"
 
 
-class Machine(Node):
+class Machine(Node, MetricMixin):
     """An IndustrialCraft 2 machine modeled as a graph Node.
 
     In addition to the base ``Node`` attributes (``id``, ``label``), a
