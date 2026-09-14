@@ -144,12 +144,16 @@ class System(Graph, DefaultSystemsMixin):
         if isinstance(object, Pipe):
             input = [m for m in self.machines + self.chests if object.source == m.id][0]
             outgoing_pipes = [p for p in self.pipes if p.source == input.id]
-            return self.compute_throughput(input) / len(outgoing_pipes)
+            object_throughput = self.compute_throughput(input) / len(outgoing_pipes)
+            object.computed_throughput = object_throughput
+            return object_throughput
 
         if isinstance(object, Machine):
             input = [p for p in self.pipes if p.target == object.id]
             theoretical_max = 1 if object.duration_ticks == 0 else 1 / object.duration_ticks
-            return min(theoretical_max, sum([self.compute_throughput(p) for p in input]))
+            object_throughput = min(theoretical_max, sum([self.compute_throughput(p) for p in input]))
+            object.computed_throughput = object_throughput
+            return object_throughput
 
         raise Exception(f"Object {object} is not a Pipe, Machine or Chest.")
 
