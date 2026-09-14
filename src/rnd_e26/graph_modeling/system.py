@@ -200,7 +200,7 @@ class System(Graph, DefaultSystemsMixin):
             max_throughput = 1.0 if m.duration_ticks == 0 else 1.0 / m.duration_ticks
             diff = max_throughput - t_input
 
-            # Check if there is any issues
+            # Check for flow abnormality
             if abs(diff) > self.bottleneck_threshold * t_input:
                 if diff < 0:  # Congestion
                     m.working_status = WorkingStatus.Congested
