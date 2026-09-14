@@ -20,6 +20,7 @@ class System(Graph, DefaultSystemsMixin):
     """
 
     def __init__(self) -> None:
+        self.flag_throughput = False
         super().__init__()
 
     # ------------------------------------------------------------------
@@ -139,6 +140,7 @@ class System(Graph, DefaultSystemsMixin):
             else:
                 inputs = [p for p in self.pipes if p.target == object.id]
                 items_per_tick = sum([self.compute_throughput(p) for p in inputs])
+                self.flag_throughput = True
                 return TICKS_PER_SECOND * items_per_tick
 
         if isinstance(object, Pipe):
@@ -157,6 +159,18 @@ class System(Graph, DefaultSystemsMixin):
 
         raise Exception(f"Object {object} is not a Pipe, Machine or Chest.")
 
+    def compute_utilization(self) -> None:
+        if not self.flag_throughput:
+            raise Exception(f"System has not computed throughput yet.")
+
+        for m in self.machines:
+            inputs = [p for p in self.pipes if p.target == m.id]
+            t_input = sum([p.computed_throughput for p in inputs])
+            utilization = min(1, t_input / m.computed_throughput)
+            m.computed_utilization = utilization
+            return utilization
+
+        return None
 
 
 

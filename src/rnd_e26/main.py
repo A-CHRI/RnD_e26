@@ -7,3 +7,5 @@ def main() -> None:
     print(simulation.simulate())
     print(s.illustrate())
     print(s.compute_throughput())
+
+    s.compute_utilization()
