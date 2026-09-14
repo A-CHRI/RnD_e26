@@ -5,9 +5,10 @@ from __future__ import annotations
 from .base_graph.node import Node
 from .item import Item
 from .item_slot import ItemSlot
+from .metric_mixin import MetricMixin
 
 
-class Chest(Node):
+class Chest(Node, MetricMixin):
     """An inventory node that acts as a source or sink in a System.
 
     A Minecraft chest contains exactly 27 item slots.

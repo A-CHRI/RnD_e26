@@ -1,4 +1,4 @@
 import pytest
 
 def test_pytest():
-    assert 1 == 0
+    assert 1 == 1

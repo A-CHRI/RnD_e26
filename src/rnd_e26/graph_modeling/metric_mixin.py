@@ -1,6 +1,6 @@
 from enum import Enum
 
-class WorkingStatus:
+class WorkingStatus(Enum):
     """Status of how the machine is able to operate"""
     Fine = 0
     Blocked = 1
@@ -8,7 +8,11 @@ class WorkingStatus:
 
 
 class MetricMixin:
-    def __init__(self):
-        self.computed_throughput: float = None
-        self.computed_utilization: float = None
-        self.detected_bottleneck: WorkingStatus = None
+    computed_throughput: float | None = None
+    computed_utilization: float | None = None
+    detected_bottleneck: WorkingStatus | None = None
+
+    def __init__(self) -> None:
+        self.computed_throughput = None
+        self.computed_utilization = None
+        self.detected_bottleneck = None

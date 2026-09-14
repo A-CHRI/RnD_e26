@@ -107,6 +107,9 @@ class System(Graph, DefaultSystemsMixin):
         Returns:
             The matplotlib Axes containing the illustration.
         """
+        self.compute_throughput()
+        self.compute_utilization()
+
         from .visualization import draw_system
 
         return draw_system(
@@ -135,18 +138,20 @@ class System(Graph, DefaultSystemsMixin):
         if isinstance(object, Chest):
             # If the chest is a source, return 1 item/tick
             if object.is_source:
-                return 1
+                return float("inf") # infinity
 
             else:
                 inputs = [p for p in self.pipes if p.target == object.id]
                 items_per_tick = sum([self.compute_throughput(p) for p in inputs])
                 self.flag_throughput = True
+                object.computed_throughput = items_per_tick
+                self.computed_throughput = TICKS_PER_SECOND * items_per_tick
                 return TICKS_PER_SECOND * items_per_tick
 
         if isinstance(object, Pipe):
             input = [m for m in self.machines + self.chests if object.source == m.id][0]
             outgoing_pipes = [p for p in self.pipes if p.source == input.id]
-            object_throughput = self.compute_throughput(input) / len(outgoing_pipes)
+            object_throughput = min(self.compute_throughput(input) / len(outgoing_pipes), 1)
             object.computed_throughput = object_throughput
             return object_throughput
 
@@ -168,7 +173,9 @@ class System(Graph, DefaultSystemsMixin):
             t_input = sum([p.computed_throughput for p in inputs])
             utilization = min(1, t_input / m.computed_throughput)
             m.computed_utilization = utilization
-            return utilization
+
+        for p in self.pipes:
+            p.computed_utilization = min(1.0, p.computed_throughput / 1.0)
 
         return None
 

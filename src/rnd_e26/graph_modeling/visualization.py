@@ -49,12 +49,35 @@ DEFAULT_MACHINE_COLOR: dict[str, str] = {
     "tc": "#263238",
 }
 
+try:
+    from ..minecraft_data import TICKS_PER_SECOND
+except ImportError:
+    TICKS_PER_SECOND = 20
+
 
 def _shorten_pipe_label(name: str) -> str:
     """Return a compact, readable label for a transport pipe."""
     s = name.replace(" Transport Pipe", " Pipe")
     s = s.replace("Cobblestone", "Cobble")
     return s
+
+
+def _format_pipe_label(edge: Any) -> str:
+    """Return a compact label for a pipe including throughput and utilization if computed."""
+    name = getattr(edge, "name", "Pipe")
+    base = _shorten_pipe_label(name)
+    metric_parts = []
+    tp = getattr(edge, "computed_throughput", None)
+    if tp is not None:
+        tp_s = tp * TICKS_PER_SECOND
+        metric_parts.append(f"TP: {tp_s:.2f}/s" if tp_s >= 0.01 else f"TP: {tp_s:.3g}/s")
+    ut = getattr(edge, "computed_utilization", None)
+    if ut is not None:
+        metric_parts.append(f"Util: {ut * 100:.0f}%")
+
+    if metric_parts:
+        return f"{base}\n" + " | ".join(metric_parts)
+    return base
 
 
 def _intersect_box(
@@ -573,6 +596,11 @@ def draw_system(
                 fc, ec, tc = "#E3F2FD", "#1565C0", "#0D47A1"
                 occupied = len([s for s in node.slots if not s.is_empty])
                 sub = f"Sink ({occupied}/27 slots)"
+                tp = getattr(node, "computed_throughput", None)
+                if tp is not None:
+                    tp_s = tp * TICKS_PER_SECOND
+                    tp_str = f"{tp_s:.2f}/s" if tp_s >= 0.01 else f"{tp_s:.3g}/s"
+                    sub += f"\nThroughput: {tp_str}"
         elif isinstance(node, Machine):
             base_type = getattr(node, "id", "").split("_")[0]
             if base_type == "auto" and "workbench" in node.id:
@@ -582,10 +610,20 @@ def draw_system(
             fc = colors["fc"]
             tc = colors["tc"]
             sub = (
-                f"{node.duration_ticks}t ({node.duration_ticks / 20:.1f}s)\n"
+                f"{node.duration_ticks}t ({node.duration_ticks / TICKS_PER_SECOND:.1f}s)\n"
                 f"In:{len(node.input_buffer)}/{node.num_input_slots} "
                 f"Out:{len(node.output_buffer)}/{node.num_output_slots}"
             )
+            metric_parts = []
+            tp = getattr(node, "computed_throughput", None)
+            if tp is not None:
+                tp_s = tp * TICKS_PER_SECOND
+                metric_parts.append(f"TP: {tp_s:.2f}/s" if tp_s >= 0.01 else f"TP: {tp_s:.3g}/s")
+            ut = getattr(node, "computed_utilization", None)
+            if ut is not None:
+                metric_parts.append(f"Util: {ut * 100:.1f}%")
+            if metric_parts:
+                sub += f"\n" + " | ".join(metric_parts)
         else:
             fc, ec, tc = "#ECEFF1", "#455A64", "#263238"
             sub = ""
@@ -655,7 +693,7 @@ def draw_system(
         edge_occurrences[(edge.source, edge.target)] += 1
         total_for_pair = edge_counts[(edge.source, edge.target)]
 
-        pipe_label = _shorten_pipe_label(getattr(edge, "name", "Pipe"))
+        pipe_label = _format_pipe_label(edge)
 
         if chosen_layout in ("star", "radial"):
             th1 = angles.get(edge.source, 0.0)
@@ -808,7 +846,15 @@ def draw_system(
 
     # Title
     if title is None:
-        title = f"Minecraft Automation System ({len(system.machines)} machines, {len(system.chests)} chests, {len(system.pipes)} pipes)"
+        sink_nodes = [c for c in system.chests if not c.is_source]
+        sink_str = ""
+        if sink_nodes:
+            tp = getattr(sink_nodes[0], "computed_throughput", None)
+            if tp is not None:
+                tp_s = tp * TICKS_PER_SECOND
+                tp_str = f"{tp_s:.2f}/s" if tp_s >= 0.01 else f"{tp_s:.3g}/s"
+                sink_str = f"\nSink Throughput: {tp_str} ({tp:.4f} items/tick)"
+        title = f"Minecraft Automation System ({len(system.machines)} machines, {len(system.chests)} chests, {len(system.pipes)} pipes){sink_str}"
 
     ax.set_title(title, fontsize=13, weight="bold", pad=15)
 
