@@ -8,6 +8,7 @@ from .base_graph.graph import Graph
 from .chest import Chest
 from .item import Item
 from .machine import Machine
+from .metric_mixin import WorkingStatus
 from .pipe import Pipe
 from .default_systems import DefaultSystemsMixin
 from ..minecraft_data import TICKS_PER_SECOND
@@ -19,8 +20,10 @@ class System(Graph, DefaultSystemsMixin):
     Supports discrete-tick simulation via :meth:`simulate`.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, bottleneck_threshold: float = 0.05) -> None:
         self.flag_throughput = False
+        self.flag_utilization = False
+        self.bottleneck_threshold = bottleneck_threshold
         super().__init__()
 
     # ------------------------------------------------------------------
@@ -177,7 +180,35 @@ class System(Graph, DefaultSystemsMixin):
         for p in self.pipes:
             p.computed_utilization = min(1.0, p.computed_throughput / 1.0)
 
-        return None
+        self.flag_utilization = True
+
+    def compute_working_status(self) -> None:
+        if not self.flag_throughput:
+            raise Exception(f"System has not computed throughput yet.")
+
+        for m in self.machines:
+            inputs = [p for p in self.pipes if p.target == m.id]
+            t_input = sum([p.computed_throughput for p in inputs])
+
+            max_throughput  = 1 / m.duration_ticks
+            diff = max_throughput - t_input
+
+            # Check if there is any issues
+            if abs(diff) > self.bottleneck_threshold:
+                if diff < 0: # Congestion
+                    m.working_status = WorkingStatus.Congested
+
+                if diff > 0: # Starvation
+                    m.working_status = WorkingStatus.Starved
+
+            else:
+                m.working_status = WorkingStatus.Fine
+
+        for p in self.pipes:
+            p.working_status = WorkingStatus.Fine
+
+
+
 
 
 

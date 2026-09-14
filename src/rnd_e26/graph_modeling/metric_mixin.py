@@ -3,7 +3,7 @@ from enum import Enum
 class WorkingStatus(Enum):
     """Status of how the machine is able to operate"""
     Fine = 0
-    Blocked = 1
+    Congested = 1
     Starved = 2
 
 
