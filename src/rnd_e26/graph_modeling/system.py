@@ -184,8 +184,3 @@ class System(Graph, DefaultSystemsMixin):
             layout=layout,
             node_details=node_details,
         )
-
-    # Convenience aliases
-    visualize = illustrate
-    plot = illustrate
-    draw = illustrate
