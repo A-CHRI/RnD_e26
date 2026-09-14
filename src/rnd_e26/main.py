@@ -1,7 +1,7 @@
 from .graph_modeling import System, Simulation, Machine, Pipe, Chest, Item
 
 def main() -> None:
-    s = System.coal_to_diamond_line()
+    s = System.cobblestone_smelter_line()
     simulation = Simulation(1000, s)
 
     print(simulation.simulate())

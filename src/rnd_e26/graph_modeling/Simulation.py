@@ -1,7 +1,7 @@
 
 from .system import System
+from ..minecraft_data import TICKS_PER_SECOND
 
-TICKS_PER_SECOND = 20
 
 class Simulation:
     """

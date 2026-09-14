@@ -1,0 +1,1 @@
+from .config import TICKS_PER_SECOND

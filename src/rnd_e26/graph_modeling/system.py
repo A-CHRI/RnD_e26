@@ -10,6 +10,7 @@ from .item import Item
 from .machine import Machine
 from .pipe import Pipe
 from .default_systems import DefaultSystemsMixin
+from ..minecraft_data import TICKS_PER_SECOND
 
 
 class System(Graph, DefaultSystemsMixin):
@@ -137,7 +138,8 @@ class System(Graph, DefaultSystemsMixin):
 
             else:
                 inputs = [p for p in self.pipes if p.target == object.id]
-                return sum([self.compute_throughput(p) for p in inputs])
+                items_per_tick = sum([self.compute_throughput(p) for p in inputs])
+                return TICKS_PER_SECOND * items_per_tick
 
         if isinstance(object, Pipe):
             input = [m for m in self.machines + self.chests if object.source == m.id][0]
