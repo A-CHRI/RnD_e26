@@ -11,8 +11,6 @@ from .machine import Machine
 from .pipe import Pipe
 from .default_systems import DefaultSystemsMixin
 
-TICKS_PER_SECOND = 20
-
 
 class System(Graph, DefaultSystemsMixin):
     """A system of IC2 Machines connected by BuildCraft Pipes.
@@ -124,13 +122,35 @@ class System(Graph, DefaultSystemsMixin):
     # Compute performance metrics
     # ------------------------------------------------------------------
 
-    def compute_throughput(self, machine_id: str) -> float:
-        input = [p for p in self.pipes if p.target == machine_id] # List of inputs
+    def compute_throughput(self, object: Pipe | Machine | Chest | None = None) -> float:
+        """
+        Compute the throughput of the system. This done by recursively computing the throughput for the sink chest
+        """
+        if object is None:
+            sink = [c for c in self.chests if not c.is_source][0]
+            object = sink
 
-        throughput_in = np.sum([p.throughput for p in input]) # Sum
+        if isinstance(object, Chest):
+            # If the chest is a source, return 1 item/tick
+            if object.is_source:
+                return 1
+
+            else:
+                inputs = [p for p in self.pipes if p.target == object.id]
+                return sum([self.compute_throughput(p) for p in inputs])
+
+        if isinstance(object, Pipe):
+            input = [m for m in self.machines + self.chests if object.source == m.id][0]
+            outgoing_pipes = [p for p in self.pipes if p.source == input.id]
+            return self.compute_throughput(input) / len(outgoing_pipes)
+
+        if isinstance(object, Machine):
+            input = [p for p in self.pipes if p.target == object.id]
+            theoretical_max = 1 if object.duration_ticks == 0 else 1 / object.duration_ticks
+            return min(theoretical_max, sum([self.compute_throughput(p) for p in input]))
+
+        raise Exception(f"Object {object} is not a Pipe, Machine or Chest.")
 
 
-    # Convenience aliases
-    visualize = illustrate
-    plot = illustrate
-    draw = illustrate
+
+

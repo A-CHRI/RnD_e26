@@ -1,5 +1,9 @@
 
-class Simulation():
+from .system import System
+
+TICKS_PER_SECOND = 20
+
+class Simulation:
     """
     Simulation wrapper class, allowing for full system simulations
     """
@@ -7,7 +11,7 @@ class Simulation():
         self.seconds = seconds
         self.system = system
 
-    def simulate(self) -> dict[str, Any]:
+    def simulate(self) -> dict[str, any]:
         """Run the system for *seconds* of game time (20 ticks/s).
 
         Returns a summary dict with keys:
@@ -40,7 +44,7 @@ class Simulation():
 
         return {
             "ticks": total_ticks,
-            "seconds": seconds,
+            "seconds": self.seconds,
             "sinks": sinks,
             "machines": machine_snapshots,
         }

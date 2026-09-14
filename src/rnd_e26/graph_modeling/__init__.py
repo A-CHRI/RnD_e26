@@ -8,6 +8,7 @@ from .machine import Machine, Recipe
 from .pipe import Pipe
 from .system import System
 from .visualization import draw_system, star_layout
+from .Simulation import Simulation
 
 __all__ = [
     "Node",
@@ -22,4 +23,5 @@ __all__ = [
     "System",
     "draw_system",
     "star_layout",
+    "Simulation"
 ]

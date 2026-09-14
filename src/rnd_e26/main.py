@@ -1,7 +1,9 @@
-from .graph_modeling import System, Machine, Pipe, Chest, Item
+from .graph_modeling import System, Simulation, Machine, Pipe, Chest, Item
 
 def main() -> None:
     s = System.coal_to_diamond_line()
+    simulation = Simulation(1000, s)
 
-    print(s.simulate(200))
+    print(simulation.simulate())
     print(s.illustrate())
+    print(s.compute_throughput())
