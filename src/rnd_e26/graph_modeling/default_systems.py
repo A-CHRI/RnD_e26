@@ -52,6 +52,65 @@ class DefaultSystemsMixin:
         return s
 
     @classmethod
+    def layered_ore_processing_line(cls: type[System]) -> System:
+        """Create a layered pipeline: Source -> 5 Macerators -> 2 Electric Furnaces -> Sink.
+
+        The machines are arranged in layers with all-to-all connections between consecutive layers:
+        - Layer 1: Source Chest (Iron Ore)
+        - Layer 2: 5 Macerators (macerator_1, macerator_2, macerator_3, macerator_4, macerator_5)
+        - Layer 3: 2 Electric Furnaces (electric_furnace_1, electric_furnace_2)
+        - Layer 4: Sink Chest
+        """
+        s = cls()
+        source = Chest(items=[Item.iron_ore(64)] * 500, is_source=True)
+        mac1 = Machine.macerator()
+        mac2 = Machine.macerator()
+        mac3 = Machine.macerator()
+        mac4 = Machine.macerator()
+        mac5 = Machine.macerator()
+        furn1 = Machine.electric_furnace()
+        furn2 = Machine.electric_furnace()
+        sink = Chest(is_source=False)
+
+        s.add_chest(source)
+        s.add_machine(mac1)
+        s.add_machine(mac2)
+        s.add_machine(mac3)
+        s.add_machine(mac4)
+        s.add_machine(mac5)
+        s.add_machine(furn1)
+        s.add_machine(furn2)
+        s.add_chest(sink)
+
+        # Layer 1 -> Layer 2: Source to all 5 Macerators
+        s.connect(Pipe.cobblestone_transport_pipe(), source.id, mac1.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), source.id, mac2.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), source.id, mac3.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), source.id, mac4.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), source.id, mac5.id)
+
+        # Layer 2 -> Layer 3: Macerators to Furnaces (all-to-all: 5 x 2 = 10 connections)
+        s.connect(Pipe.cobblestone_transport_pipe(), mac1.id, furn1.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), mac1.id, furn2.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), mac2.id, furn1.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), mac2.id, furn2.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), mac3.id, furn1.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), mac3.id, furn2.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), mac4.id, furn1.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), mac4.id, furn2.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), mac5.id, furn1.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), mac5.id, furn2.id)
+
+        # Layer 3 -> Layer 4: Furnaces to Sink
+        s.connect(Pipe.cobblestone_transport_pipe(), furn1.id, sink.id)
+        s.connect(Pipe.cobblestone_transport_pipe(), furn2.id, sink.id)
+
+        return s
+
+    # Convenient alias
+    layered_macerator_furnace_line = layered_ore_processing_line
+
+    @classmethod
     def coal_to_diamond_line(cls: type[System]) -> System:
         """Create a Coal -> Diamond processing line"""
         s = cls()

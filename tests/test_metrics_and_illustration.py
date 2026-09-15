@@ -62,3 +62,22 @@ def test_working_status_handles_zero_duration():
     assert any(m.working_status == WorkingStatus.Congested for m in s.machines)
     assert any(m.working_status == WorkingStatus.Starved for m in s.machines)
     assert any(m.working_status == WorkingStatus.Fine for m in s.machines)
+
+
+def test_layered_ore_processing_line():
+    s = System.layered_ore_processing_line()
+    assert len(s.machines) == 7
+    assert len(s.chests) == 2
+    assert len(s.pipes) == 17
+
+    macerators = [m for m in s.machines if "macerator" in m.id]
+    furnaces = [m for m in s.machines if "electric_furnace" in m.id]
+    assert len(macerators) == 5
+    assert len(furnaces) == 2
+
+    # Test illustrate and metrics
+    ax = s.illustrate(show=False)
+    assert ax is not None
+    assert s.flag_working_status
+    assert s.flag_throughput
+    assert s.flag_utilization
