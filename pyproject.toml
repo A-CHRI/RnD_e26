@@ -14,6 +14,7 @@ dependencies = [
 
 [project.scripts]
 main = "rnd_e26:main"
+v2 = "v2:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
