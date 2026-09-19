@@ -3,4 +3,5 @@ from line_proposers.optimization_metrics import OptimizationMetrics
 from rnd_e26.graph_modeling.item import Item
 
 a = NaiveProposer()
-a(Item.industrial_diamond(), optimization_metrics=OptimizationMetrics(throughput=1))
+system = a(Item.industrial_diamond(), optimization_metrics=OptimizationMetrics(throughput=0.11))
+system.illustrate(layout="hierarchical")

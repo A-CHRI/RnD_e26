@@ -29,6 +29,7 @@ class Recipe:
         self.input = inputs
         self.outputs = outputs
         self.id = id
+        self.machine = machine
 
     def __repr__(self) -> str:
         return f"Recipe({self.input} -> {self.outputs})"
