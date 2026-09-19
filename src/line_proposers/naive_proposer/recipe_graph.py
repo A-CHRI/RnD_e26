@@ -166,7 +166,15 @@ class RecipeGraph:
 
         # Helper to get predecessors of a node in self.graph
         def get_predecessors(node_id: str) -> list[str]:
-            return [src for (src, tgt) in self.graph.edge_map if tgt == node_id]
+            selected_recipe = None
+            for r in self.recipes:
+                if node_id in [o.id for o in r.outputs]:
+                    selected_recipe = r
+
+            if selected_recipe is None:
+                return [] # The item is not created from any recipes
+
+            return [iit.id for iit in selected_recipe.input]
 
         # Helper to check if a node is a valid start point
         def has_no_preds_or_is_input(node_id: str) -> bool:
