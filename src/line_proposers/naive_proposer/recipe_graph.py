@@ -133,7 +133,7 @@ class RecipeGraph:
         self,
         output_item_id: str,
         input_items: list[str] = None,
-    ) -> RecipePathGraph:
+    ) -> RecipeGraph:
         """Find a subgraph between the output item and its most basic component, or one of the listed inputs.
 
         Args:
@@ -142,13 +142,11 @@ class RecipeGraph:
                          If None, searches for a most basic component (in-degree 0).
 
         Returns:
-            A RecipePathGraph containing strictly the nodes and edges along that path.
+            A RecipeGraph containing strictly the nodes and edges along that path.
 
         Raises:
             NoPathFoundError: If no path exists between the target output and the inputs / basic components.
         """
-        output_item_id 
-
         if not self.graph.has_node(output_item_id):
             raise NoPathFoundError(
                 f"Output item {output_item_id!r} does not exist in the recipe graph."
@@ -164,48 +162,50 @@ class RecipeGraph:
             if len(target_input_ids) == 0:
                 raise NoPathFoundError("The provided input_items set is empty.")
 
+        visited: set[str] = set()
+        r_graph = RecipeGraph()
+
         def get_recipe_generating_item(item_id: str):
             for r in self.recipes:
                 if item_id in [o.id for o in r.outputs]:
-                    return r
+                    if not any(inp.id in visited for inp in r.input):
+                        return r
+            return None
 
+        def find_subgraph_recursive(item_id: str):
+            r_graph.graph.add_node(Node(item_id, item_id))
+            visited.add(item_id)
 
-        # Helper to get predecessors of a node in self.graph
-        def get_predecessors(node_id: str) -> list[str]:
-            selected_recipe = get_recipe_generating_item(node_id) # TODO: Maybe in the future consider all possible paths
+            if target_input_ids and item_id in target_input_ids: 
+                return # if input is output return
 
-            if selected_recipe is None:
-                return [] # The item is not created from any recipes
+            recipe = get_recipe_generating_item(item_id)
+            if recipe is None:
+                return # If no recipe generating item, no possible compound recipe
 
-            return [iit.id for iit in selected_recipe.input]
+            r_graph.recipes.append(recipe)
+            for inp in recipe.input:
+                if inp.id not in visited:
+                    find_subgraph_recursive(inp.id)
+                r_graph.graph.add_edge(Edge(inp.id, item_id))
 
-        # Helper to check if a node is a valid start point
-        def has_no_preds_or_is_input(node_id: str) -> bool:
-            if target_input_ids is not None:
-                return node_id in target_input_ids
-            # Basic component: no incoming recipe edges
-            return len(get_predecessors(node_id)) == 0
+        find_subgraph_recursive(output_item_id)
 
-        def find_subgraph_req(output_item_id, r_graph: RecipeGraph | None = None):
-            if r_graph == None:
-                r_graph = RecipeGraph()
+        # 
+        if target_input_ids is not None:
+            # Find source items (items that cannot be produced)
+            sources = [
+                n.id for n in r_graph.graph.nodes
+                if not any(tgt == n.id for (src, tgt) in r_graph.graph.edge_map)
+            ]
 
-            r_graph.graph.add_node(Node(output_item_id, output_item_id))
+            # If any of the needed sources are not in the target input ids, raise exception
+            if not sources or not all(s in target_input_ids for s in sources):
+                raise NoPathFoundError(
+                    f"No recipe path exists between {output_item_id} and {target_input_ids}"
+                )
 
-            if has_no_preds_or_is_input(output_item_id):
-                return # Return if this is somewhere the assembly line must- or can start
-
-            r_graph.recipes.append(get_recipe_generating_item(output_item_id))
-            for predecessor in get_predecessors(output_item_id):
-                # Add subgraph
-                find_subgraph_req(predecessor, r_graph)
-                
-                # Add node and edge connecting output_item to the subgraph
-                r_graph.graph.add_edge(Edge(predecessor, output_item_id))
-            
-            return r_graph
-
-        return find_subgraph_req(output_item_id)
+        return r_graph
 
 # ------------------------------------------------------------------
 # Visualization
