@@ -25,7 +25,7 @@ class Recipe:
         outputs: List of output Items produced.
     """
 
-    def __init__(self, inputs: list[Item], outputs: list[Item], id: str = "") -> None:
+    def __init__(self, inputs: list[Item], outputs: list[Item], id: str = "", machine: str | None = None) -> None:
         self.input = inputs
         self.outputs = outputs
         self.id = id
@@ -80,6 +80,7 @@ class Machine(Node, MetricMixin):
             Recipe(
                 [Item(i["item"], i["amount"]) for i in r["input"]],
                 [Item(o["item"], o["amount"]) for o in r["output"]],
+                machine=data["id"]
             )
             for r in data.get("primary_recipes", [])
         ]

@@ -166,7 +166,7 @@ class RecipeGraph:
 
         def get_recipe_generating_item(item_id: str):
             for r in self.recipes:
-                if node_id in [o.id for o in r.outputs]:
+                if item_id in [o.id for o in r.outputs]:
                     return r
 
 
