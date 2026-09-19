@@ -164,12 +164,15 @@ class RecipeGraph:
             if len(target_input_ids) == 0:
                 raise NoPathFoundError("The provided input_items set is empty.")
 
-        # Helper to get predecessors of a node in self.graph
-        def get_predecessors(node_id: str) -> list[str]:
-            selected_recipe = None
+        def get_recipe_generating_item(item_id: str):
             for r in self.recipes:
                 if node_id in [o.id for o in r.outputs]:
-                    selected_recipe = r
+                    return r
+
+
+        # Helper to get predecessors of a node in self.graph
+        def get_predecessors(node_id: str) -> list[str]:
+            selected_recipe = get_recipe_generating_item(node_id) # TODO: Maybe in the future consider all possible paths
 
             if selected_recipe is None:
                 return [] # The item is not created from any recipes
@@ -192,6 +195,7 @@ class RecipeGraph:
             if has_no_preds_or_is_input(output_item_id):
                 return # Return if this is somewhere the assembly line must- or can start
 
+            r_graph.recipes.append(get_recipe_generating_item(output_item_id))
             for predecessor in get_predecessors(output_item_id):
                 # Add subgraph
                 find_subgraph_req(predecessor, r_graph)
@@ -203,17 +207,11 @@ class RecipeGraph:
 
         return find_subgraph_req(output_item_id)
 
-    find_path = find_subgraph
-    get_subgraph = find_subgraph
-    pathfinder = find_subgraph
-    subgraph = find_subgraph
-
-
 # ------------------------------------------------------------------
 # Visualization
 # ------------------------------------------------------------------
 
-from .visualization import illustrate, illustrate_recipe_graph
+from .visualization import illustrate
 
 # Attach illustrate() method dynamically without modifying the RecipeGraph class definition
 RecipeGraph.illustrate = illustrate
@@ -222,5 +220,4 @@ __all__ = [
     "RecipeGraph",
     "NoPathFoundError",
     "illustrate",
-    "illustrate_recipe_graph",
 ]
