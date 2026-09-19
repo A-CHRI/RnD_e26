@@ -16,6 +16,7 @@ dependencies = [
 main = "rnd_e26:main"
 v2 = "v2:main"
 v3 = "v3:main"
+naive_proposer = "rnd_e26:naive_proposal_run.py"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]

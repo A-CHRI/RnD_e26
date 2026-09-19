@@ -25,9 +25,10 @@ class Recipe:
         outputs: List of output Items produced.
     """
 
-    def __init__(self, inputs: list[Item], outputs: list[Item]) -> None:
+    def __init__(self, inputs: list[Item], outputs: list[Item], id: str = "") -> None:
         self.input = inputs
         self.outputs = outputs
+        self.id = id
 
     def __repr__(self) -> str:
         return f"Recipe({self.input} -> {self.outputs})"
