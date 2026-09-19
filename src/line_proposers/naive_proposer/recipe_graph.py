@@ -132,8 +132,7 @@ class RecipeGraph:
     def find_subgraph(
         self,
         output_item_id: str,
-        input_items: Any = None,
-        **kwargs: Any,
+        input_items: list[str] = None,
     ) -> RecipePathGraph:
         """Find a subgraph between the output item and its most basic component, or one of the listed inputs.
 

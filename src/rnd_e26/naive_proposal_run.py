@@ -1,5 +1,6 @@
-from line_proposers import RecipeGraph
+from line_proposers.naive_proposer.naive_proposer import NaiveProposer
+from line_proposers.optimization_metrics import OptimizationMetrics
+from rnd_e26.graph_modeling.item import Item
 
-a = RecipeGraph.from_all_machines()
-# a.illustrate()
-a.find_subgraph("industrial_diamond").illustrate()
+a = NaiveProposer()
+a(Item.industrial_diamond(), optimization_metrics=OptimizationMetrics(throughput=1))
