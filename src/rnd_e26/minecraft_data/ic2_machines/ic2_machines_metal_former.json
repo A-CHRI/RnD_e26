@@ -1,0 +1,298 @@
+{
+  "id": "metal_former",
+  "name": "Metal Former",
+  "mod": "IndustrialCraft 2",
+  "tier": 1,
+  "max_input_voltage": 32,
+  "voltage_tier": "Low Voltage (LV)",
+  "internal_energy_buffer_eu": 4000,
+  "base_specs": {
+    "duration_ticks": 200,
+    "duration_seconds": 10.0,
+    "eu_per_tick": 10,
+    "total_eu_per_op": 2000
+  },
+  "overclocker_support": true,
+  "overclocker_formulas": {
+    "duration_ticks": "int(base_ticks * (0.7 ** n))",
+    "eu_per_tick": "base_eu_per_tick * (1.6 ** n)",
+    "total_eu_per_op": "duration_ticks * eu_per_tick"
+  },
+  "supported_upgrades": [
+    "Overclocker Upgrade",
+    "Transformer Upgrade",
+    "Energy Storage Upgrade"
+  ],
+  "primary_recipes": [
+    {
+      "input": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "gold_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "bronze_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "bronze_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "lead_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_cable",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_can",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_item_casing",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_fence",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "rubber",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "rubber_sheet",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "iron_plate",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_item_casing",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "copper_plate",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_cable",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_plate",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_item_casing",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "gold_plate",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_cable",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "bronze_plate",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "bronze_item_casing",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "lead_plate",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_item_casing",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "refined_iron",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "hv_cable",
+          "amount": 4
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "input_slots": 1,
+    "output_slots": 1,
+    "upgrade_slots": 4,
+    "charge_slots": 1
+  },
+  "piping_sidedness": {
+    "input": [
+      "top"
+    ],
+    "output": [
+      "bottom",
+      "sides"
+    ],
+    "fuel_battery": [
+      "bottom"
+    ]
+  }
+}

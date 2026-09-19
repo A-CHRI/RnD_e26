@@ -342,6 +342,276 @@
                 "amount": 1
             }
         ]
+    },
+    {
+        "input": [
+            {
+                "item": "copper_dust",
+                "amount": 3
+            },
+            {
+                "item": "tin_dust",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "bronze_dust",
+                "amount": 4
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "tiny_pile_iron_dust",
+                "amount": 9
+            }
+        ],
+        "output": [
+            {
+                "item": "iron_dust",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "tiny_pile_copper_dust",
+                "amount": 9
+            }
+        ],
+        "output": [
+            {
+                "item": "copper_dust",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "tiny_pile_tin_dust",
+                "amount": 9
+            }
+        ],
+        "output": [
+            {
+                "item": "tin_dust",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "tiny_pile_gold_dust",
+                "amount": 9
+            }
+        ],
+        "output": [
+            {
+                "item": "gold_dust",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "tiny_pile_lead_dust",
+                "amount": 9
+            }
+        ],
+        "output": [
+            {
+                "item": "lead_dust",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "tiny_pile_silver_dust",
+                "amount": 9
+            }
+        ],
+        "output": [
+            {
+                "item": "silver_dust",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "tiny_pile_uranium_235",
+                "amount": 9
+            }
+        ],
+        "output": [
+            {
+                "item": "uranium_235",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "iron_plate",
+                "amount": 4
+            },
+            {
+                "item": "electronic_circuit",
+                "amount": 2
+            },
+            {
+                "item": "machine_block",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "advanced_machine_block",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "carbon_fiber",
+                "amount": 2
+            }
+        ],
+        "output": [
+            {
+                "item": "carbon_mesh",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "iron_plate",
+                "amount": 3
+            },
+            {
+                "item": "copper_plate",
+                "amount": 3
+            },
+            {
+                "item": "tin_plate",
+                "amount": 3
+            }
+        ],
+        "output": [
+            {
+                "item": "mixed_metal_ingot",
+                "amount": 6
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "advanced_alloy",
+                "amount": 2
+            },
+            {
+                "item": "carbon_plate",
+                "amount": 2
+            },
+            {
+                "item": "iron_plate",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "composite_armor",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "electronic_circuit",
+                "amount": 2
+            },
+            {
+                "item": "refined_iron",
+                "amount": 4
+            },
+            {
+                "item": "re_battery",
+                "amount": 2
+            },
+            {
+                "item": "machine_block",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "mfsu",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "copper_plate",
+                "amount": 6
+            },
+            {
+                "item": "electronic_circuit",
+                "amount": 2
+            },
+            {
+                "item": "machine_block",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "batbox",
+                "amount": 1
+            }
+        ]
+    },
+    {
+        "input": [
+            {
+                "item": "electronic_circuit",
+                "amount": 1
+            },
+            {
+                "item": "insulated_copper_cable",
+                "amount": 6
+            },
+            {
+                "item": "re_battery",
+                "amount": 1
+            },
+            {
+                "item": "refined_iron",
+                "amount": 1
+            }
+        ],
+        "output": [
+            {
+                "item": "mining_drill",
+                "amount": 1
+            }
+        ]
     }
   ],
   "inventory": {

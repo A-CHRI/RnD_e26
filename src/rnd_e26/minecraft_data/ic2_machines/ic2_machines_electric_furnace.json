@@ -135,6 +135,174 @@
           "amount": 1
         }
       ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_iron_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_copper_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_tin_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_gold_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_lead_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "lead_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "bronze_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "bronze_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "silver_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "silver_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_iron_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_copper_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_tin_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_gold_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_ingot",
+          "amount": 1
+        }
+      ]
     }
   ],
   "inventory": {

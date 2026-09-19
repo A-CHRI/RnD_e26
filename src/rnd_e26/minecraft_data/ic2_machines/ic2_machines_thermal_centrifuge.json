@@ -1,0 +1,286 @@
+{
+  "id": "thermal_centrifuge",
+  "name": "Thermal Centrifuge",
+  "mod": "IndustrialCraft 2",
+  "tier": 2,
+  "max_input_voltage": 128,
+  "voltage_tier": "Medium Voltage (MV)",
+  "internal_energy_buffer_eu": 10000,
+  "base_specs": {
+    "duration_ticks": 500,
+    "duration_seconds": 25.0,
+    "eu_per_tick": 48,
+    "total_eu_per_op": 24000
+  },
+  "overclocker_support": true,
+  "overclocker_formulas": {
+    "duration_ticks": "int(base_ticks * (0.7 ** n))",
+    "eu_per_tick": "base_eu_per_tick * (1.6 ** n)",
+    "total_eu_per_op": "duration_ticks * eu_per_tick"
+  },
+  "supported_upgrades": [
+    "Overclocker Upgrade",
+    "Transformer Upgrade",
+    "Energy Storage Upgrade"
+  ],
+  "primary_recipes": [
+    {
+      "input": [
+        {
+          "item": "purified_crushed_iron_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_dust",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_gold_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_copper_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_dust",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_tin_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_tin_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_dust",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_iron_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_gold_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_dust",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_copper_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_lead_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_dust",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_silver_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_uranium_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "uranium_238",
+          "amount": 5
+        },
+        {
+          "item": "tiny_pile_uranium_235",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_iron_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_dust",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_gold_dust",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_copper_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_dust",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_tin_dust",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_tin_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_dust",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_iron_dust",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_gold_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_dust",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_copper_dust",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_lead_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_dust",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_silver_dust",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_uranium_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "uranium_238",
+          "amount": 4
+        },
+        {
+          "item": "tiny_pile_uranium_235",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "input_slots": 1,
+    "output_slots": 3,
+    "upgrade_slots": 4,
+    "charge_slots": 1
+  },
+  "piping_sidedness": {
+    "input": [
+      "top"
+    ],
+    "output": [
+      "bottom",
+      "sides"
+    ],
+    "fuel_battery": [
+      "bottom"
+    ]
+  }
+}

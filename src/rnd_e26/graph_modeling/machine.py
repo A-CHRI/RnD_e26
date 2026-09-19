@@ -307,6 +307,26 @@ class Machine(Node, MetricMixin):
         return cls._load(Path("ic2_machines") / "ic2_machines_recycler.json", id)
 
     @classmethod
+    def ore_washing_plant(cls, id: str | None = None) -> Machine:
+        """Create an Ore Washing Plant machine."""
+        return cls._load(Path("ic2_machines") / "ic2_machines_ore_washing_plant.json", id)
+
+    @classmethod
+    def thermal_centrifuge(cls, id: str | None = None) -> Machine:
+        """Create a Thermal Centrifuge machine."""
+        return cls._load(Path("ic2_machines") / "ic2_machines_thermal_centrifuge.json", id)
+
+    @classmethod
+    def metal_former(cls, id: str | None = None) -> Machine:
+        """Create a Metal Former machine."""
+        return cls._load(Path("ic2_machines") / "ic2_machines_metal_former.json", id)
+
+    @classmethod
+    def canning_machine(cls, id: str | None = None) -> Machine:
+        """Create a Canning Machine machine."""
+        return cls._load(Path("ic2_machines") / "ic2_machines_canning_machine.json", id)
+
+    @classmethod
     def auto_workbench(cls, id: str | None = None) -> Machine:
         """Create an Auto Workbench machine"""
         return AutoWorkbench._load(Path("buildcraft_machines") / "buildcraft_machines_auto_workbench.json", id)

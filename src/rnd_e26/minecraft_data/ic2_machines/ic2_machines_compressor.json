@@ -93,6 +93,132 @@
           "amount": 1
         }
       ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "gold_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "bronze_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "bronze_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "lead_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "refined_iron",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "refined_iron_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "scrap",
+          "amount": 9
+        }
+      ],
+      "output": [
+        {
+          "item": "scrap_box",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "mixed_metal_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "advanced_alloy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "carbon_mesh",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "carbon_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "plantball",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "bio_chaff",
+          "amount": 1
+        }
+      ]
     }
   ],
   "inventory": {

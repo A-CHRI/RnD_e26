@@ -27,62 +27,6 @@
     {
       "input": [
         {
-          "item": "iron_ore",
-          "amount": 1
-        }
-      ],
-      "output": [
-        {
-          "item": "iron_dust",
-          "amount": 2
-        }
-      ]
-    },
-    {
-      "input": [
-        {
-          "item": "gold_ore",
-          "amount": 1
-        }
-      ],
-      "output": [
-        {
-          "item": "gold_dust",
-          "amount": 2
-        }
-      ]
-    },
-    {
-      "input": [
-        {
-          "item": "copper_ore",
-          "amount": 1
-        }
-      ],
-      "output": [
-        {
-          "item": "copper_dust",
-          "amount": 2
-        }
-      ]
-    },
-    {
-      "input": [
-        {
-          "item": "tin_ore",
-          "amount": 1
-        }
-      ],
-      "output": [
-        {
-          "item": "tin_dust",
-          "amount": 2
-        }
-      ]
-    },
-    {
-      "input": [
-        {
           "item": "coal",
           "amount": 1
         }
@@ -147,6 +91,230 @@
         {
           "item": "flint",
           "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "iron_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "crushed_iron_ore",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "copper_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "crushed_copper_ore",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "crushed_tin_ore",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "gold_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "crushed_gold_ore",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "lead_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "crushed_lead_ore",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "uranium_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "crushed_uranium_ore",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "gold_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "bronze_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "bronze_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "lead_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "sandstone",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "sand",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "stone",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "cobblestone",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "clay_block",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "clay_dust",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "obsidian",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "obsidian_dust",
+          "amount": 4
         }
       ]
     }
