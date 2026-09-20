@@ -143,6 +143,10 @@ class System(Graph, DefaultSystemsMixin):
         Compute the throughput of the system. This done by recursively computing the throughput for the sink chest
         """
         if object is None:
+            for node in self.nodes:
+                node.computed_throughput = None
+            for edge in self.edges:
+                edge.computed_throughput = None
             sink = [c for c in self.chests if not c.is_source][0]
             object = sink
 
@@ -158,6 +162,9 @@ class System(Graph, DefaultSystemsMixin):
                 object.computed_throughput = items_per_tick
                 self.computed_throughput = TICKS_PER_SECOND * items_per_tick
                 return TICKS_PER_SECOND * items_per_tick
+
+        if object.computed_throughput is not None:
+            return object.computed_throughput
 
         if isinstance(object, Pipe):
             input = [m for m in self.machines + self.chests if object.source == m.id][0]
