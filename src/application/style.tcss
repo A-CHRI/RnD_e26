@@ -1,0 +1,40 @@
+Screen {
+    overflow: hidden;
+}
+
+Configuration {
+    width: 3fr;
+    height: 1fr;
+    min-height: 0;
+    border: round $accent;
+    padding: 1 0;
+}
+
+HorizontalGroup {
+    height: 1fr;
+    min-height: 0;
+}
+
+Actions {
+    width: auto;
+    height: 1fr;
+    min-height: 0;
+    border: round $accent;
+}
+
+ItemPickers {
+    border: round $accent;
+    height: auto;
+    margin: 0;
+}
+
+.picker {
+    height: auto;
+    width: 1fr;
+    margin: 0 1;
+}
+
+Button {
+    margin: 1;
+    border: none;
+}

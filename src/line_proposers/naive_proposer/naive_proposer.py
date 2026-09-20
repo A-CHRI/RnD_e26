@@ -1,7 +1,7 @@
 import math
 from line_proposers.line_proposer import LineProposer
 
-from ..naive_proposer.recipe_graph import RecipeGraph
+from .recipe_graph import RecipeGraph
 from rnd_e26.graph_modeling import Item, System, Chest, Machine, Pipe
 from rnd_e26.minecraft_data import TICKS_PER_SECOND
 from ..optimization_metrics import OptimizationMetrics

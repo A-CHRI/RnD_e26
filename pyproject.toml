@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
     "matplotlib>=3.11.2",
     "numpy>=2.5.3",
+    "textual>=8.2.8",
 ]
 
 [project.scripts]
@@ -17,6 +18,7 @@ main = "rnd_e26:main"
 v2 = "v2:main"
 v3 = "v3:main"
 naive_proposer = "rnd_e26:naive_proposal_run.py"
+app = "application:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
@@ -25,4 +27,5 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",
+    "textual[syntax]>=8.2.8",
 ]

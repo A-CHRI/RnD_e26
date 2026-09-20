@@ -3,6 +3,7 @@ from .naive_proposer import (
     NoPathFoundError,
     illustrate,
 )
+from .optimization_metrics import OptimizationMetrics
 
 __all__ = [
     "RecipeGraph",
