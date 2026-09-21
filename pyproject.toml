@@ -1,5 +1,5 @@
 [project]
-name = "rnd_e26"
+name = "RND_E26"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -14,15 +14,18 @@ dependencies = [
 ]
 
 [project.scripts]
-main = "rnd_e26:main"
-v2 = "v2:main"
-v3 = "v3:main"
-naive_proposer = "rnd_e26:naive_proposal_run.py"
-app = "application:main"
+main = "lib.main:main"
+app = "lib.main:app"
+naive_proposer = "lib.main:naive_proposer"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "lib"
+module-root = "src"
+namespace = true
 
 [dependency-groups]
 dev = [

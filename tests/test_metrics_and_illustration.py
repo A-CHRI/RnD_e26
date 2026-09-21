@@ -1,5 +1,5 @@
 import pytest
-from rnd_e26.graph_modeling import System
+from lib import System
 
 def test_illustrate_computes_metrics():
     s = System.cobblestone_smelter_line()
@@ -57,7 +57,7 @@ def test_working_status_handles_zero_duration():
     # Shouldn't raise ZeroDivisionError for auto_workbench (duration_ticks=0)
     s.compute_working_status()
     assert s.flag_working_status
-    from rnd_e26.graph_modeling.metric_mixin import WorkingStatus
+    from lib import WorkingStatus
     statuses = {m.id.split("_")[0]: m.working_status for m in s.machines}
     assert any(m.working_status == WorkingStatus.Congested for m in s.machines)
     assert any(m.working_status == WorkingStatus.Starved for m in s.machines)

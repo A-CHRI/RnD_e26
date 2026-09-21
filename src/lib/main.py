@@ -1,0 +1,21 @@
+from lib import Application, NaiveProposer, Item, OptimizationMetrics, System
+
+def app() -> None:
+    app = Application()
+    app.run()
+
+def naive_proposer() -> None:
+    naiveProposer = NaiveProposer()
+    system = naiveProposer(
+        Item.bronze_item_casing(), 
+        OptimizationMetrics(throughput=0.11))
+    system.illustrate(layout="hierarchical")
+
+
+def main() -> None:
+    s = System.coal_to_diamond_line()
+
+    print(s.illustrate())
+    print(s.compute_throughput())
+
+    s.compute_utilization()

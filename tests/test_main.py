@@ -1,14 +1,7 @@
 import pytest
 
-def test_pytest():
-    assert 1 == 1
-
-
 def test_naive_proposer():
-    from line_proposers.naive_proposer.naive_proposer import NaiveProposer
-    from line_proposers.optimization_metrics import OptimizationMetrics
-    from rnd_e26.graph_modeling.item import Item
-    from rnd_e26.graph_modeling import System
+    from lib import System, Item, NaiveProposer, OptimizationMetrics
 
     proposer = NaiveProposer()
 
@@ -30,10 +23,7 @@ def test_naive_proposer():
 
 
 def test_bronze_item_casing_no_recursion_error():
-    from line_proposers.naive_proposer.naive_proposer import NaiveProposer
-    from line_proposers.optimization_metrics import OptimizationMetrics
-    from rnd_e26.graph_modeling.item import Item
-    from rnd_e26.graph_modeling import System
+    from lib import System, Item, NaiveProposer, OptimizationMetrics
 
     proposer = NaiveProposer()
     sys = proposer(Item("bronze_item_casing"), optimization_metrics=OptimizationMetrics(throughput=0.1))
