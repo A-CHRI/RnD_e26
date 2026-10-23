@@ -1,4 +1,4 @@
-from lib import Application, NaiveProposer, Item, OptimizationMetrics, System
+from lib import Application, NaiveProposer, NonDeterministicProposer, Item, OptimizationMetrics, System
 
 def app() -> None:
     app = Application()
@@ -7,7 +7,14 @@ def app() -> None:
 def naive_proposer() -> None:
     naiveProposer = NaiveProposer()
     system = naiveProposer(
-        Item.bronze_item_casing(), 
+        Item.bronze_ingot(), 
+        OptimizationMetrics(throughput=0.11))
+    system.illustrate(layout="hierarchical")
+
+def nd_proposer() -> None:
+    nd_proposer = NonDeterministicProposer()
+    system = nd_proposer(
+        Item.bronze_ingot(), 
         OptimizationMetrics(throughput=0.11))
     system.illustrate(layout="hierarchical")
 

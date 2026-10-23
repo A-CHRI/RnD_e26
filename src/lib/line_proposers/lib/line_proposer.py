@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ..graph import Item, System
+from ...graph import Item, System
 from .optimization_metrics import OptimizationMetrics
 
 class LineProposer:

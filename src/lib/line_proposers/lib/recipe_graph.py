@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
-from ...graph import Machine, Recipe, Graph, Node, Edge
+from ...graph import Chest, Graph, Item, Machine, Pipe, Recipe, System, Node, Edge
 
 
 # ---------------------------------------------------------------------------
@@ -203,6 +203,90 @@ class RecipeGraph:
                 )
 
         return r_graph
+
+    def return_as_system(self, output_item_id: str) -> System:
+        """Build a System with one machine for each recipe in this graph."""
+        system = System()
+        recipes: list[Recipe] = []
+        seen_recipe_ids: set[str] = set()
+        for recipe in self.recipes:
+            if recipe.id not in seen_recipe_ids:
+                seen_recipe_ids.add(recipe.id)
+                recipes.append(recipe)
+
+        if not recipes:
+            if not self.graph.has_node(output_item_id):
+                raise ValueError(f"Output item {output_item_id!r} is not in this recipe graph.")
+            source_chest = Chest(items=[Item(output_item_id, 64)] * 500, is_source=True)
+            sink_chest = Chest(is_source=False)
+            system.add_chest(source_chest)
+            system.add_chest(sink_chest)
+            system.connect(Pipe.cobblestone_transport_pipe(), source_chest.id, sink_chest.id)
+            return system
+
+        item_producers: dict[str, list[Machine]] = defaultdict(list)
+        recipe_machines: dict[str, Machine] = {}
+        source_chests: dict[str, Chest] = {}
+
+        for recipe in recipes:
+            machine_id = recipe.machine
+            if not machine_id:
+                machine_id = recipe.id.rsplit("_r", 1)[0].rsplit("_", 1)[0]
+            factory = getattr(Machine, machine_id, None)
+            if factory is None:
+                raise ValueError(f"Unknown machine type: {machine_id} for recipe {recipe.id}")
+
+            machine = factory()
+            for output in recipe.outputs:
+                machine.select_wanted_output(output.id)
+                item_producers[output.id].append(machine)
+            system.add_machine(machine)
+            recipe_machines[recipe.id] = machine
+
+        for recipe in recipes:
+            target_machine = recipe_machines[recipe.id]
+            for input_item in recipe.input:
+                source_machines = item_producers.get(input_item.id)
+                if source_machines:
+                    for source_machine in source_machines:
+                        if (source_machine.id, target_machine.id) not in system.edge_map:
+                            system.connect(
+                                Pipe.cobblestone_transport_pipe(),
+                                source_machine.id,
+                                target_machine.id,
+                            )
+                    continue
+
+                source_chest = source_chests.get(input_item.id)
+                if source_chest is None:
+                    source_chest = Chest(
+                        items=[Item(input_item.id, 64)] * 500,
+                        is_source=True,
+                    )
+                    source_chests[input_item.id] = source_chest
+                    system.add_chest(source_chest)
+                if (source_chest.id, target_machine.id) not in system.edge_map:
+                    system.connect(
+                        Pipe.cobblestone_transport_pipe(),
+                        source_chest.id,
+                        target_machine.id,
+                    )
+
+        sink_chest = Chest(is_source=False)
+        system.add_chest(sink_chest)
+        final_machines = item_producers.get(output_item_id)
+        if not final_machines:
+            raise ValueError(
+                f"No recipe in this graph produces output item {output_item_id!r}."
+            )
+        for machine in final_machines:
+            system.connect(
+                Pipe.cobblestone_transport_pipe(),
+                machine.id,
+                sink_chest.id,
+            )
+
+        return system
 
 # ------------------------------------------------------------------
 # Visualization
