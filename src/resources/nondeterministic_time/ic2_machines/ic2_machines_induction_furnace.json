@@ -1,0 +1,254 @@
+{
+  "id": "induction_furnace",
+  "name": "Induction Furnace",
+  "mod": "IndustrialCraft 2",
+  "tier": 2,
+  "max_input_voltage": 128,
+  "voltage_tier": "Medium Voltage (MV)",
+  "internal_energy_buffer_eu": 10000,
+  "heat_mechanics": {
+    "max_heat": 10000,
+    "heat_build_up_per_tick": 1,
+    "heat_cooldown_per_tick": 4,
+    "idle_heat_hold_cost_eu_per_tick": 1,
+    "active_cost_eu_per_tick": 16,
+    "formula_duration_ticks": "int(max(10, 10000 * (1.0 - (current_heat / 10000))))",
+    "duration_at_0_heat_ticks": 10000,
+    "duration_at_100_heat_ticks": 10
+  },
+  "slots_concurrency": 2,
+  "supported_upgrades": [
+    "Transformer Upgrade",
+    "Energy Storage Upgrade"
+  ],
+  "primary_recipes": [
+    {
+      "input": [
+        {
+          "item": "iron_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "gold_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "copper_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "cobblestone",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "stone",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "sand",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "glass",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "clay_ball",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "brick",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_iron_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_copper_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_tin_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_gold_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "lead_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "bronze_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "bronze_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "silver_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "silver_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "refined_iron",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "input_slots": 2,
+    "output_slots": 2,
+    "upgrade_slots": 4,
+    "charge_slots": 1
+  },
+  "piping_sidedness": {
+    "input": [
+      "top"
+    ],
+    "output": [
+      "bottom",
+      "sides"
+    ],
+    "redstone": [
+      "sides"
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "id": "ore_washing_plant",
+  "name": "Ore Washing Plant",
+  "base_specs": {
+    "mean_duration_ticks": 400,
+    "variance_duration": 2
+  },
+  "primary_recipes": [
+    {
+      "input": [
+        {
+          "item": "crushed_iron_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "purified_crushed_iron_ore",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_iron_dust",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_copper_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "purified_crushed_copper_ore",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_copper_dust",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_tin_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "purified_crushed_tin_ore",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_tin_dust",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_gold_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "purified_crushed_gold_ore",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_gold_dust",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_lead_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "purified_crushed_lead_ore",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_lead_dust",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_uranium_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "purified_crushed_uranium_ore",
+          "amount": 1
+        },
+        {
+          "item": "tiny_pile_uranium_dust",
+          "amount": 1
+        },
+        {
+          "item": "stone_dust",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "input_slots": 1,
+    "output_slots": 3,
+    "upgrade_slots": 4,
+    "charge_slots": 1
+  },
+  "piping_sidedness": {
+    "input": [
+      "top"
+    ],
+    "output": [
+      "bottom",
+      "sides"
+    ],
+    "fuel_battery": [
+      "bottom"
+    ]
+  }
+}

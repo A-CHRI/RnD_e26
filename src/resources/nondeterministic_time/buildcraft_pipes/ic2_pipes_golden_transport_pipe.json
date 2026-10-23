@@ -1,0 +1,11 @@
+{
+  "id": "golden_transport_pipe",
+  "name": "Golden Transport Pipe",
+  "mod": "BuildCraft",
+  "type": "item_transport",
+  "role": "booster",
+  "item_travel_speed_blocks_per_tick": 0.16,
+  "acceleration_multiplier": 16.0,
+  "requires_redstone_for_boost": true,
+  "behavior": "Accelerates items travelling through it up to 16x base speed when powered with Redstone. Prevents backlog slow-downs."
+}

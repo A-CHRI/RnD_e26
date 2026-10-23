@@ -1,0 +1,224 @@
+{
+  "id": "compressor",
+  "name": "Compressor",
+  "base_specs": {
+    "mean_duration_ticks": 400,
+    "variance_duration": 2
+  },
+  "primary_recipes": [
+    {
+      "input": [
+        {
+          "item": "coal_ball",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "compressed_coal_ball",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "coal_chunk",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "industrial_diamond",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "snowball",
+          "amount": 4
+        }
+      ],
+      "output": [
+        {
+          "item": "ice",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "gold_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "bronze_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "bronze_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "lead_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "refined_iron",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "refined_iron_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "scrap",
+          "amount": 9
+        }
+      ],
+      "output": [
+        {
+          "item": "scrap_box",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "mixed_metal_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "advanced_alloy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "carbon_mesh",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "carbon_plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "plantball",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "bio_chaff",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "input_slots": 1,
+    "output_slots": 1,
+    "upgrade_slots": 4,
+    "charge_slots": 1
+  },
+  "piping_sidedness": {
+    "input": [
+      "top"
+    ],
+    "output": [
+      "bottom",
+      "sides"
+    ],
+    "fuel_battery": [
+      "bottom"
+    ]
+  }
+}

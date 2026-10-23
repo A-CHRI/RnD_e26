@@ -1,0 +1,20 @@
+{
+  "id": "cobblestone_transport_pipe",
+  "name": "Cobblestone Transport Pipe",
+  "mod": "BuildCraft",
+  "type": "item_transport",
+  "role": "conduit",
+  "friction_loss": "standard",
+  "item_travel_speed_blocks_per_tick": 0.01,
+  "connects_to": [
+    "wooden_transport_pipe",
+    "iron_transport_pipe",
+    "gold_transport_pipe",
+    "diamond_transport_pipe",
+    "inventories"
+  ],
+  "does_not_connect_to": [
+    "stone_transport_pipe"
+  ],
+  "behavior": "Standard low-friction item transport pipe. Junction routing splits items evenly/randomly across open valid exits."
+}

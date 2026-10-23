@@ -1,0 +1,154 @@
+{
+  "id": "canning_machine",
+  "name": "Canning Machine",
+  "base_specs": {
+    "mean_duration_ticks": 100,
+    "variance_duration": 2
+  },
+  "primary_recipes": [
+    {
+      "input": [
+        {
+          "item": "tin_can",
+          "amount": 1
+        },
+        {
+          "item": "cooked_beef",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "canned_food",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_can",
+          "amount": 1
+        },
+        {
+          "item": "cooked_porkchop",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "canned_food",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_can",
+          "amount": 1
+        },
+        {
+          "item": "bread",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "canned_food",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_can",
+          "amount": 1
+        },
+        {
+          "item": "cooked_chicken",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "canned_food",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "empty_fuel_rod",
+          "amount": 1
+        },
+        {
+          "item": "uranium_235",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "fuel_rod_uranium",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "empty_cell",
+          "amount": 1
+        },
+        {
+          "item": "lapis_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "coolant_cell",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "cf_sprayer",
+          "amount": 1
+        },
+        {
+          "item": "cf_powder",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "cf_sprayer_loaded",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "input_slots": 2,
+    "output_slots": 1,
+    "upgrade_slots": 4,
+    "charge_slots": 1
+  },
+  "piping_sidedness": {
+    "input": [
+      "top",
+      "sides"
+    ],
+    "output": [
+      "bottom"
+    ],
+    "fuel_battery": [
+      "bottom"
+    ]
+  }
+}

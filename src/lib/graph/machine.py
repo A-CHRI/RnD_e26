@@ -1,19 +1,18 @@
-
-
-
 from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Tuple
 
+from resources.config import DETERMINISTIC_TIME
 from .base.node import Node
 from .item import Item
 from .item_slot import ItemSlot
 from .metric_mixin import MetricMixin
 
 # Directory containing the machine JSON data files.
-_DATA_DIR = Path(__file__).resolve().parents[2] / "resources"
+_resource_path = "resources/" + "deterministic_time" if DETERMINISTIC_TIME else "nondeterministic_time"
+_DATA_DIR = Path(__file__).resolve().parents[2] / _resource_path
 
 
 class Recipe:
@@ -67,7 +66,13 @@ class Machine(Node, MetricMixin):
 
         super().__init__(id=id, label=data["name"])
 
+        # Deterministic duration
         self.duration_ticks: int = data.get("base_specs", {}).get("duration_ticks", 200)
+
+        # Non-deterministic duration
+        self.mean: int = data.get("base_specs", {}).get("mean_duration_ticks", 200)
+        self.variance: float = data.get("base_specs", {}).get("variance_duration", 2)
+
         self.inventory: dict[str, Any] = data.get("inventory", {})
         self.num_input_slots: int = self.inventory.get("input_slots", 1)
         self.num_output_slots: int = self.inventory.get("output_slots", 1)
@@ -102,6 +107,19 @@ class Machine(Node, MetricMixin):
     def output_buffer(self) -> list[Item]:
         """All non-empty Item stacks in output slots."""
         return [slot.item for slot in self.output_slots if not slot.is_empty and slot.item is not None]
+
+    @property
+    def get_duration(self, as_dist: str) -> Tuple[int, float]:
+        """Return the duration as distribution (either "constant" or "gamma")"""
+        if as_dist == "constant":
+            return (self.duration_ticks, 0)
+        elif as_dist == "gamma":
+            beta = self.mean / self.variance
+            alpha = beta * self.mean
+            return (alpha, beta)
+        else:
+            raise NotImplementedError
+    
 
     def __repr__(self) -> str:
         return f"Machine(id={self.id!r}, label={self.label!r})"

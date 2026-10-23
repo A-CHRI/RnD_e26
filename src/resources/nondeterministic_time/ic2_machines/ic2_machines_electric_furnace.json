@@ -1,0 +1,308 @@
+{
+  "id": "electric_furnace",
+  "name": "Electric Furnace",
+  "base_specs": {
+    "mean_duration_ticks": 130,
+    "variance_duration": 2
+  },
+  "primary_recipes": [
+    {
+      "input": [
+        {
+          "item": "iron_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "gold_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "copper_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "tin_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "cobblestone",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "stone",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "sand",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "glass",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "clay_ball",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "brick",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "refined_iron",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_iron_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_copper_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_tin_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_gold_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "crushed_lead_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "lead_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "lead_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "bronze_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "bronze_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "silver_dust",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "silver_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_iron_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "iron_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_copper_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "copper_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_tin_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "purified_crushed_gold_ore",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "gold_ingot",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "input_slots": 1,
+    "output_slots": 1,
+    "upgrade_slots": 4,
+    "charge_slots": 1
+  },
+  "piping_sidedness": {
+    "input": [
+      "top"
+    ],
+    "output": [
+      "bottom",
+      "sides"
+    ],
+    "fuel_battery": [
+      "bottom"
+    ]
+  }
+}

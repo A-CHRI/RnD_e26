@@ -1,0 +1,9 @@
+{
+  "id": "iron_transport_pipe",
+  "name": "Iron Transport Pipe",
+  "mod": "BuildCraft",
+  "type": "item_transport",
+  "role": "directional_router",
+  "item_travel_speed_blocks_per_tick": 0.01,
+  "behavior": "One-way directional gate. Has one open exit direction and multiple inputs. Exits can be redirected using a Wrench or Redstone signal."
+}

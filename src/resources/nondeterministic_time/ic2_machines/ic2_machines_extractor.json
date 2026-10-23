@@ -1,0 +1,126 @@
+{
+  "id": "extractor",
+  "name": "Extractor",
+  "base_specs": {
+    "mean_duration_ticks": 400,
+    "variance_duration": 2
+  },
+  "primary_recipes": [
+    {
+      "input": [
+        {
+          "item": "sticky_resin",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "rubber",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "rubber_wood",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "rubber",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "fuel_can",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "biofuel_can",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "rubber_sapling",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "rubber",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "sticky_piston",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "piston",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "rubber_boots",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "rubber",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "input": [
+        {
+          "item": "filled_tin_can",
+          "amount": 1
+        }
+      ],
+      "output": [
+        {
+          "item": "tin_can",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "input_slots": 1,
+    "output_slots": 1,
+    "upgrade_slots": 4,
+    "charge_slots": 1
+  },
+  "piping_sidedness": {
+    "input": [
+      "top"
+    ],
+    "output": [
+      "bottom",
+      "sides"
+    ],
+    "fuel_battery": [
+      "bottom"
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "recycler",
+  "name": "Recycler",
+  "base_specs": {
+    "mean_duration_ticks": 45,
+    "variance_duration": 2
+  },
+  "output_probability": {
+    "scrap": 0.125,
+    "nothing": 0.875
+  },
+  "blacklisted_items": [
+    "glass_pane",
+    "stick",
+    "snowball",
+    "scaffold"
+  ],
+  "supported_upgrades": [
+    "Overclocker Upgrade",
+    "Transformer Upgrade",
+    "Energy Storage Upgrade"
+  ],
+  "inventory": {
+    "input_slots": 1,
+    "output_slots": 1,
+    "upgrade_slots": 4,
+    "charge_slots": 1
+  },
+  "piping_sidedness": {
+    "input": [
+      "top"
+    ],
+    "output": [
+      "bottom",
+      "sides"
+    ]
+  }
+}

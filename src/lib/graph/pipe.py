@@ -5,13 +5,16 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any
+
+from resources.config import DETERMINISTIC_TIME
 from .metric_mixin import MetricMixin
 
 from .base.edge import Edge
 
 
 # Directory containing the pipe JSON data files.
-_DATA_DIR = Path(__file__).resolve().parents[2] / "resources" / "buildcraft_pipes"
+_resource_path = "resources/" + "deterministic_time" if DETERMINISTIC_TIME else "nondeterministic_time"
+_DATA_DIR = Path(__file__).resolve().parents[2] / _resource_path / "buildcraft_pipes"
 
 
 class Pipe(Edge, MetricMixin):
