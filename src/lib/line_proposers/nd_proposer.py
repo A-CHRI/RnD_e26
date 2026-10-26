@@ -38,15 +38,14 @@ class NonDeterministicProposer(LineProposer):
         iter = 0
         expected_throughput = [self._expected_throughput_of_system(x)]
         while expected_throughput[-1] < target_throughput and max_iter > iter:
-            gain_list = [self._throughput_gain_per_cost(x, i, expected_throughput[-1]).item() for i, _ in enumerate(x)]
+            gain_list = [self._throughput_gain_per_cost(x, i).item() for i, _ in enumerate(x)]
             i_star = np.argmax(gain_list)
             x[i_star] += 1
 
             curr_throughput = self._expected_throughput_of_system(x)
             expected_throughput.append(curr_throughput)
 
-            print(f"\nIteration: {iter + 1} | Expected throughput: {curr_throughput}")
-            print(f"Gains: {gain_list}")
+            print(f"Iteration: {iter + 1} | Expected throughput: {curr_throughput} | Gains: {gain_list}")
 
             iter += 1
 
@@ -56,9 +55,9 @@ class NonDeterministicProposer(LineProposer):
         return self.system
 
 
-    def _throughput_gain_per_cost(self, x: np.ndarray, layer_idx: int, e_x: float | None = None) -> float:
+    def _throughput_gain_per_cost(self, x: np.ndarray, layer_idx: int, expected_throughput: float | None = None) -> float:
         E_x_e = self._expected_throughput_of_system(x + self._basis_vector(len(x), layer_idx))
-        E_x = self._expected_throughput_of_system(x) if e_x is None else e_x
+        E_x = self._expected_throughput_of_system(x) if expected_throughput is None else expected_throughput
         w_i = 1.0
         return (E_x_e - E_x) / w_i
 
@@ -67,8 +66,8 @@ class NonDeterministicProposer(LineProposer):
 
         b = 1
         N = 10000
-        n = np.linspace(0, b, N)
-        cdf_samples = self._throughput_cdf(gamma_parameters, x, n)
+        z = np.linspace(0, b, N)
+        cdf_samples = self._throughput_cdf(gamma_parameters, x, z)
 
         return integrate.simpson(cdf_samples, dx = b / N)
 
@@ -89,7 +88,7 @@ class NonDeterministicProposer(LineProposer):
         res[non_zero_indexes] = np.prod([
             stats.gamma.cdf(x_i / z_nz, a=alpha, scale=1/beta)
             for (alpha, beta), x_i in zip(gamma_parameters, x)
-        ])
+        ], axis=0)
 
         return res
 
