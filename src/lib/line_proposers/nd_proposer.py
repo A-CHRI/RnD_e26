@@ -35,13 +35,15 @@ class NonDeterministicProposer(LineProposer):
         max_iter = 10
         iter = 0
         expected_throughput = [self._expected_throughtput_of_system(x)]
-        while expected_throughput[-1] < target_throughput or max_iter > iter:
+        while expected_throughput[-1] < target_throughput and max_iter > iter:
             i_star = np.argmax([self._throughput_gain_per_cost(x, i) for i, _ in enumerate(x)])
             x[i_star] += 1
 
             curr_throughput = self._expected_throughtput_of_system(x)
             expected_throughput.append(curr_throughput)
             print(curr_throughput)
+
+            iter += 1
 
         return self.system
 
