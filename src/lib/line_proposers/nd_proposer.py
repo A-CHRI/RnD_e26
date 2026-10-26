@@ -55,12 +55,10 @@ class NonDeterministicProposer(LineProposer):
     def _expected_throughtput_of_system(self, x: np.ndarray) -> float:
         gamma_parameters = [m.get_duration for m in self.system.machines]
 
-        print(gamma_parameters)
-
         assembly_line_throughtput_cdf = lambda z: self._throughput_cdf(gamma_parameters, x, z)
 
-        b = 20000
-        N = 30000
+        b = 1
+        N = 10000
         n = np.linspace(0, b, N)
         cdf_samples = [assembly_line_throughtput_cdf(i) for i in n]
 
@@ -69,7 +67,7 @@ class NonDeterministicProposer(LineProposer):
     @staticmethod
     def _throughput_cdf(gamma_parameters: List[Tuple[float, float]], x: np.ndarray, z: float) -> float:
         return np.prod([
-            stats.gamma.cdf(z / x_i, a=alpha, scale=1/beta)
+            stats.gamma.cdf(x_i / z, a=alpha, scale=1/beta)
             for (alpha, beta), x_i in zip(gamma_parameters, x)
         ])
 
