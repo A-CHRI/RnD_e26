@@ -11,8 +11,8 @@ from .item_slot import ItemSlot
 from .metric_mixin import MetricMixin
 
 # Directory containing the machine JSON data files.
-_resource_path = "resources/" + "deterministic_time" if DETERMINISTIC_TIME else "nondeterministic_time"
-_DATA_DIR = Path(__file__).resolve().parents[2] / _resource_path
+_resource_path = "deterministic_time" if DETERMINISTIC_TIME else "nondeterministic_time"
+_DATA_DIR = Path(__file__).resolve().parents[2] / "resources" / _resource_path
 
 
 class Recipe:

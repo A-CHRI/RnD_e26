@@ -13,8 +13,8 @@ from .base.edge import Edge
 
 
 # Directory containing the pipe JSON data files.
-_resource_path = "resources/" + "deterministic_time" if DETERMINISTIC_TIME else "nondeterministic_time"
-_DATA_DIR = Path(__file__).resolve().parents[2] / _resource_path / "buildcraft_pipes"
+_resource_path = "deterministic_time" if DETERMINISTIC_TIME else "nondeterministic_time"
+_DATA_DIR = Path(__file__).resolve().parents[2] / "resources" / _resource_path / "buildcraft_pipes"
 
 
 class Pipe(Edge, MetricMixin):
