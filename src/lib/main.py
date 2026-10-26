@@ -16,7 +16,7 @@ def nd_proposer() -> None:
     system = nd_proposer(
         Item.bronze_ingot(), 
         OptimizationMetrics(throughput=0.11))
-    # system.illustrate(layout="hierarchical")
+    system.illustrate(layout="hierarchical")
 
 
 def main() -> None:

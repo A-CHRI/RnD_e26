@@ -31,6 +31,8 @@ class NonDeterministicProposer(LineProposer):
         return self._optimize_system(np.ones(len(self.system.machines)), target_throughput)
 
     def _optimize_system(self, x: np.ndarray, target_throughput: float) -> System:
+        if not self.system.machines:
+            return self.system
 
         print("#" * 70)
         print(f"Target throughput: {target_throughput} items/second")
@@ -52,7 +54,52 @@ class NonDeterministicProposer(LineProposer):
         print("Done!")
         print("#" * 70)
 
-        return self.system
+        return self._system_with_machine_counts(self.system, x)
+
+    @staticmethod
+    def _system_with_machine_counts(system: System, x: np.ndarray) -> System:
+        if len(x) != len(system.machines):
+            raise ValueError(
+                "Machine count vector must contain one value for each machine step."
+            )
+        if not np.all(np.isfinite(x)) or not np.all(x >= 1) or not np.all(x == np.floor(x)):
+            raise ValueError("Machine counts must be positive integers.")
+
+        optimized_system = System(bottleneck_threshold=system.bottleneck_threshold)
+        machine_groups: dict[str, list[Machine]] = {}
+
+        for base_machine, machine_count in zip(system.machines, x):
+            factory = getattr(Machine, base_machine.raw["id"], None)
+            if factory is None:
+                raise ValueError(f"Unknown machine type: {base_machine.raw['id']}")
+
+            machines: list[Machine] = []
+            for _ in range(int(machine_count)):
+                machine = factory()
+                machine.recipes = base_machine.recipes.copy()
+                optimized_system.add_machine(machine)
+                machines.append(machine)
+            machine_groups[base_machine.id] = machines
+
+        for chest in system.chests:
+            optimized_system.add_chest(chest)
+
+        for pipe in system.pipes:
+            sources = machine_groups.get(
+                pipe.source, [system.get_node(pipe.source)]
+            )
+            targets = machine_groups.get(
+                pipe.target, [system.get_node(pipe.target)]
+            )
+            for source in sources:
+                for target in targets:
+                    optimized_system.connect(
+                        Pipe(pipe.raw),
+                        source.id,
+                        target.id,
+                    )
+
+        return optimized_system
 
 
     def _throughput_gain_per_cost(self, x: np.ndarray, layer_idx: int, expected_throughput: float | None = None) -> float:
