@@ -33,16 +33,16 @@ class NonDeterministicProposer(LineProposer):
     def _optimize_system(self, x: np.ndarray, target_throughput: float) -> System:
 
         print("#" * 70)
-        print(f"Target throughtput: {target_throughput} items/second")
+        print(f"Target throughput: {target_throughput} items/second")
         max_iter = 10
         iter = 0
-        expected_throughput = [self._expected_throughtput_of_system(x)]
+        expected_throughput = [self._expected_throughput_of_system(x)]
         while expected_throughput[-1] < target_throughput and max_iter > iter:
             gain_list = [self._throughput_gain_per_cost(x,i).item() for i, _ in enumerate(x)]
             i_star = np.argmax(gain_list)
             x[i_star] += 1
 
-            curr_throughput = self._expected_throughtput_of_system(x)
+            curr_throughput = self._expected_throughput_of_system(x)
             expected_throughput.append(curr_throughput)
 
             print(f"\nIteration: {iter + 1} | Expected throughput: {curr_throughput}")
@@ -57,20 +57,20 @@ class NonDeterministicProposer(LineProposer):
 
 
     def _throughput_gain_per_cost(self, x: np.ndarray, layer_idx: int) -> float:
-        E_x_e = self._expected_throughtput_of_system(x + self._basis_vector(len(x), layer_idx))
-        E_x = self._expected_throughtput_of_system(x)
+        E_x_e = self._expected_throughput_of_system(x + self._basis_vector(len(x), layer_idx))
+        E_x = self._expected_throughput_of_system(x)
         w_i = 1.0
         return (E_x_e - E_x) / w_i
 
-    def _expected_throughtput_of_system(self, x: np.ndarray) -> float:
+    def _expected_throughput_of_system(self, x: np.ndarray) -> float:
         gamma_parameters = [m.get_duration for m in self.system.machines]
 
-        assembly_line_throughtput_cdf = lambda z: self._throughput_cdf(gamma_parameters, x, z)
+        assembly_line_throughput_cdf = lambda z: self._throughput_cdf(gamma_parameters, x, z)
 
         b = 1
         N = 10000
         n = np.linspace(0, b, N)
-        cdf_samples = [assembly_line_throughtput_cdf(i) for i in n]
+        cdf_samples = [assembly_line_throughput_cdf(i) for i in n]
 
         return integrate.simpson(cdf_samples, dx = b / N)
 
