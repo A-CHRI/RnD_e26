@@ -3,7 +3,7 @@ from __future__ import annotations
 from ...graph import Item, System
 from .optimization_metrics import OptimizationMetrics
 
-from abc import ABC
+from abc import ABC, abstractmethod
 
 class LineProposer(ABC):
     @abstractmethod

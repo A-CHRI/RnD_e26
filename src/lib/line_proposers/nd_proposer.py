@@ -38,7 +38,7 @@ class NonDeterministicProposer(LineProposer):
         iter = 0
         expected_throughput = [self._expected_throughput_of_system(x)]
         while expected_throughput[-1] < target_throughput and max_iter > iter:
-            gain_list = [self._throughput_gain_per_cost(x,i).item() for i, _ in enumerate(x)]
+            gain_list = [self._throughput_gain_per_cost(x, i, expected_throughput[-1]).item() for i, _ in enumerate(x)]
             i_star = np.argmax(gain_list)
             x[i_star] += 1
 
@@ -56,31 +56,42 @@ class NonDeterministicProposer(LineProposer):
         return self.system
 
 
-    def _throughput_gain_per_cost(self, x: np.ndarray, layer_idx: int) -> float:
+    def _throughput_gain_per_cost(self, x: np.ndarray, layer_idx: int, e_x: float | None = None) -> float:
         E_x_e = self._expected_throughput_of_system(x + self._basis_vector(len(x), layer_idx))
-        E_x = self._expected_throughput_of_system(x)
+        E_x = self._expected_throughput_of_system(x) if e_x is None else e_x
         w_i = 1.0
         return (E_x_e - E_x) / w_i
 
     def _expected_throughput_of_system(self, x: np.ndarray) -> float:
         gamma_parameters = [m.get_duration for m in self.system.machines]
 
-        assembly_line_throughput_cdf = lambda z: self._throughput_cdf(gamma_parameters, x, z)
-
         b = 1
         N = 10000
         n = np.linspace(0, b, N)
-        cdf_samples = [assembly_line_throughput_cdf(i) for i in n]
+        cdf_samples = self._throughput_cdf(gamma_parameters, x, n)
 
         return integrate.simpson(cdf_samples, dx = b / N)
 
     @staticmethod
-    def _throughput_cdf(gamma_parameters: List[Tuple[float, float]], x: np.ndarray, z: float) -> float:
-        return np.prod([
-            stats.gamma.cdf(x_i / z, a=alpha, scale=1/beta)
-            if z != 0 else 1
+    def _throughput_cdf(
+        gamma_parameters: List[Tuple[float, float]],
+        x: np.ndarray,
+        z: np.ndarray,
+    ) -> np.ndarray:
+        # Prepare res ndarray
+        res = np.ones_like(z)
+
+        # Exclude zeros
+        non_zero_indexes = z != 0
+        z_nz = z[non_zero_indexes]
+
+        # Update res with cdfs
+        res[non_zero_indexes] = np.prod([
+            stats.gamma.cdf(x_i / z_nz, a=alpha, scale=1/beta)
             for (alpha, beta), x_i in zip(gamma_parameters, x)
         ])
+
+        return res
 
     @staticmethod
     def _basis_vector(d, i) -> np.ndarray:
