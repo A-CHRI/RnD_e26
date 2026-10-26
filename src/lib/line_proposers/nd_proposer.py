@@ -32,18 +32,26 @@ class NonDeterministicProposer(LineProposer):
 
     def _optimize_system(self, x: np.ndarray, target_throughput: float) -> System:
 
+        print("#" * 70)
+        print(f"Target throughtput: {target_throughput} items/second")
         max_iter = 10
         iter = 0
         expected_throughput = [self._expected_throughtput_of_system(x)]
         while expected_throughput[-1] < target_throughput and max_iter > iter:
-            i_star = np.argmax([self._throughput_gain_per_cost(x, i) for i, _ in enumerate(x)])
+            gain_list = [self._throughput_gain_per_cost(x,i).item() for i, _ in enumerate(x)]
+            i_star = np.argmax(gain_list)
             x[i_star] += 1
 
             curr_throughput = self._expected_throughtput_of_system(x)
             expected_throughput.append(curr_throughput)
-            print(curr_throughput)
+
+            print(f"\nIteration: {iter + 1} | Expected throughput: {curr_throughput}")
+            print(f"Gains: {gain_list}")
 
             iter += 1
+
+        print("Done!")
+        print("#" * 70)
 
         return self.system
 
@@ -70,6 +78,7 @@ class NonDeterministicProposer(LineProposer):
     def _throughput_cdf(gamma_parameters: List[Tuple[float, float]], x: np.ndarray, z: float) -> float:
         return np.prod([
             stats.gamma.cdf(x_i / z, a=alpha, scale=1/beta)
+            if z != 0 else 1
             for (alpha, beta), x_i in zip(gamma_parameters, x)
         ])
 
@@ -78,4 +87,3 @@ class NonDeterministicProposer(LineProposer):
         v = np.zeros(d)
         v[i] = 1
         return v
-
