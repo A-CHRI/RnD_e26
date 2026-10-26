@@ -22,7 +22,7 @@ class NonDeterministicProposer(LineProposer):
         # Determine how many of each machine is needed to fulfill the optimization metrics
         # THROUGHPUT:
         target_throughput = (
-            optimization_metrics.throughput
+            optimization_metrics.throughput / TICKS_PER_SECOND
             if optimization_metrics and hasattr(optimization_metrics, "throughput") and optimization_metrics.throughput is not None
             else 0.0
         )
@@ -32,16 +32,16 @@ class NonDeterministicProposer(LineProposer):
 
     def _optimize_system(self, x: np.ndarray, target_throughput: float) -> System:
 
-        # # Determine i-star
-        # i_star = np.argmax([self._throughput_gain_per_cost(x, i) for i, _ in enumerate(x)])
+        max_iter = 10
+        iter = 0
+        expected_throughput = [self._expected_throughtput_of_system(x)]
+        while expected_throughput[-1] < target_throughput or max_iter > iter:
+            i_star = np.argmax([self._throughput_gain_per_cost(x, i) for i, _ in enumerate(x)])
+            x[i_star] += 1
 
-        # # Add machine to layer i-star
-        # m: Machine = Machine()
-        # system.add_machine(m)
-
-        # return system
-
-        print(self._expected_throughtput_of_system(x))
+            curr_throughput = self._expected_throughtput_of_system(x)
+            expected_throughput.append(curr_throughput)
+            print(curr_throughput)
 
         return self.system
 
