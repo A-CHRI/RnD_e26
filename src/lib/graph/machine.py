@@ -109,7 +109,7 @@ class Machine(Node, MetricMixin):
         return [slot.item for slot in self.output_slots if not slot.is_empty and slot.item is not None]
 
     @property
-    def get_duration(self, as_dist: str) -> Tuple[int, float]:
+    def get_duration(self, as_dist: str = "gamma") -> Tuple[float, float]:
         """Return the duration as distribution (either "constant" or "gamma")"""
         if as_dist == "constant":
             return (self.duration_ticks, 0)
