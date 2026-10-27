@@ -1,4 +1,4 @@
-from lib import Application, NaiveProposer, NonDeterministicProposer, Item, OptimizationMetrics, System
+from lib import Application, NaiveProposer, NonDeterministicProposer, MINLPProposer, Item, OptimizationMetrics, System
 
 def app() -> None:
     app = Application()
@@ -16,6 +16,14 @@ def nd_proposer() -> None:
     system = nd_proposer(
         Item.bronze_ingot(), 
         OptimizationMetrics(throughput=0.11))
+    system.illustrate(layout="hierarchical")
+
+def minlp_proposer() -> None:
+    minlp_p = MINLPProposer()
+    system = minlp_p(
+        Item.bronze_ingot(),
+        OptimizationMetrics(throughput=0.11),
+    )
     system.illustrate(layout="hierarchical")
 
 

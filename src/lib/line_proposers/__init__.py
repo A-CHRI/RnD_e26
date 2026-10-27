@@ -1,6 +1,7 @@
-from .lib import RecipeGraph, NoPathFoundError, illustrate, OptimizationMetrics
+from .lib import RecipeGraph, NoPathFoundError, illustrate, OptimizationMetrics, OptimizationResult
 from .naive_proposer import NaiveProposer
 from .nd_proposer import NonDeterministicProposer
+from .minlp_proposer import MINLPProposer
 from .lib import LineProposer
 
 __all__ = [
@@ -8,7 +9,9 @@ __all__ = [
     "NoPathFoundError",
     "illustrate",
     "OptimizationMetrics",
+    "OptimizationResult",
     "LineProposer",
     "NaiveProposer",
-    "NonDeterministicProposer"
+    "NonDeterministicProposer",
+    "MINLPProposer",
 ]
