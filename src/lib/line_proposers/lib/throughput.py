@@ -67,13 +67,14 @@ def expected_throughput_of_system(
 
 
 def jensen_lower_bound(
-    gamma_parameters: List[Tuple[float, float]],
+    system: System,
     target_throughput_ticks: float,
 ) -> np.ndarray:
     """Compute the initial guess vector x^(0) using Jensen's inequality (Eq. 12/14):
 
         x_i >= ceil(T_target / E[1 / t_i])
     """
+    gamma_parameters = [m.get_duration for m in system.machines]
     e_inv_t = [
         beta / (alpha - 1.0) if alpha > 1.0 else beta / alpha
         for alpha, beta in gamma_parameters

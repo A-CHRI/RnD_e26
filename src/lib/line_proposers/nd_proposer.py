@@ -10,6 +10,7 @@ from .lib import (
     RecipeGraph,
     basis_vector,
     expected_throughput_of_system,
+    jensen_lower_bound
 )
 from resources.config import TICKS_PER_SECOND
 
@@ -33,7 +34,9 @@ class NonDeterministicProposer(LineProposer):
         self.system = self.recipe_graph.find_subgraph(output_id).return_as_system(output_id)
 
 
-        initial_machine_counts = np.ones(len(self.system.machines)) # TODO: Swap for Jensen Inequality estimate
+        # initial_machine_counts = np.ones(len(self.system.machines)) # TODO: Swap for Jensen Inequality estimate
+        initial_machine_counts = jensen_lower_bound(self.system, target_throughput)
+        print("KIG HER:", expected_throughput_of_system(self.system, initial_machine_counts))
 
         return self._optimize_system(initial_machine_counts, target_throughput)
 
@@ -62,7 +65,7 @@ class NonDeterministicProposer(LineProposer):
         print("Done!")
         print("#" * 70)
 
-        return self.system_with_machine_counts(self.system, x)
+        return self.system_with_machine_counts(self.system, x), x
 
     def _throughput_gain_per_cost(self, x: np.ndarray, layer_idx: int, expected_throughput_val: float | None = None) -> float:
         e_x_plus = expected_throughput_of_system(self.system , x + basis_vector(len(x), layer_idx))

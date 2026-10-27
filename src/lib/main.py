@@ -13,7 +13,7 @@ def naive_proposer() -> None:
 
 def nd_proposer() -> None:
     nd_proposer = NonDeterministicProposer()
-    system = nd_proposer(
+    system, _ = nd_proposer(
         Item.bronze_ingot(), 
         OptimizationMetrics(throughput=0.11))
     system.illustrate(layout="hierarchical")

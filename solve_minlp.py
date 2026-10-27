@@ -62,15 +62,9 @@ def run_nd_proposer(
     """Run the project's NonDeterministicProposer from nd_proposer.py."""
     start_time = time.perf_counter()
     nd_p = NonDeterministicProposer()
-    nd_system = nd_p(Item(item_id), metrics)
+    nd_system, x_nd = nd_p(Item(item_id), metrics)
     elapsed_time = time.perf_counter() - start_time
 
-    # Determine allocation vector by counting machines per stage
-    counts = {}
-    for m in nd_system.machines:
-        base_type = m.raw["id"]
-        counts[base_type] = counts.get(base_type, 0) + 1
-    x_nd = np.array([counts.get(m.raw["id"], 1) for m in system.machines], dtype=int)
     achieved_ticks = expected_throughput_of_system(system, x_nd)
 
     return OptimizationResult(
