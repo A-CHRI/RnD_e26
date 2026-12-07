@@ -68,13 +68,14 @@ def run_minlp_solver(
     solver_name: str,
     target_t_ticks: float,
     scenarios: int = 250,
+    random_seed: int = 42,
 ) -> OptimizationResult:
     """Run a single solver baseline via MINLPProposer."""
     proposer = MINLPProposer(
         solver=solver_name,  # type: ignore
         max_machines_per_stage=15,
         saa_scenarios=scenarios,
-        random_seed=42,
+        random_seed=random_seed,
     )
     return proposer.solve(system, target_t_ticks, solver=solver_name)  # type: ignore
 
@@ -112,18 +113,23 @@ def compare_proposers(
     metrics: OptimizationMetrics,
     target_t_ticks: float,
     scenarios: int = 250,
+    random_seed: int = 42,
 ) -> dict[str, OptimizationResult]:
     """Compare nd_proposer against all minlp_proposer solver baselines."""
     results = {}
 
     # 1. SciPy MILP (SAA) baseline
     results["milp_saa"] = run_minlp_solver(
-        system, "milp_saa", target_t_ticks, scenarios=scenarios
+        system, "milp_saa", target_t_ticks, scenarios=scenarios, random_seed=random_seed
     )
 
     # 2. SciPy Differential Evolution baseline
     results["differential_evolution"] = run_minlp_solver(
-        system, "differential_evolution", target_t_ticks, scenarios=scenarios
+        system,
+        "differential_evolution",
+        target_t_ticks,
+        scenarios=scenarios,
+        random_seed=random_seed,
     )
 
     # 3. Project's proposed algorithm (nd_proposer)
@@ -139,9 +145,17 @@ def compare_proposers(
     return results
 
 
+def format_mean_variance(values: list[float], mean_precision: int) -> str:
+    """Format the mean and unbiased sample variance across runs."""
+    mean = float(np.mean(values))
+    variance = float(np.var(values, ddof=1)) if len(values) > 1 else None
+    variance_text = f"{variance:.6g}" if variance is not None else "n/a"
+    return f"{mean:.{mean_precision}f} / {variance_text}"
+
+
 def main():
     parser = argparse.ArgumentParser(
-        description="Compare NonDeterministicProposer against MINLP solver baselines."
+        description="Compare all available line proposers and solver baselines."
     )
     parser.add_argument(
         "--item",
@@ -156,17 +170,16 @@ def main():
         help="Target throughput in items/second (default: 0.11)",
     )
     parser.add_argument(
-        "--method",
-        type=str,
-        choices=["all", "milp_saa", "differential_evolution", "nd_proposer"],
-        default="all",
-        help="Proposer / baseline to run (default: all)",
-    )
-    parser.add_argument(
         "--scenarios",
         type=int,
         default=250,
         help="Number of scenarios for SAA MILP (default: 250)",
+    )
+    parser.add_argument(
+        "--runs",
+        type=int,
+        default=1,
+        help="Number of independent runs to average (default: 1)",
     )
     parser.add_argument(
         "--illustrate",
@@ -174,6 +187,8 @@ def main():
         help="Whether to illustrate the resulting optimized system graph",
     )
     args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be at least 1")
 
     print("Assembly-line optimization")
     print("=" * 72)
@@ -182,7 +197,7 @@ def main():
         f"Target throughput:  {args.throughput:.4f} items/s "
         f"({args.throughput / TICKS_PER_SECOND:.6f} items/tick)"
     )
-    print(f"Method:             {args.method}")
+    print(f"Runs:               {args.runs}")
 
     # 1. Build recipe subgraph and base system
     recipe_graph = RecipeGraph.from_all_machines()
@@ -204,61 +219,93 @@ def main():
             f"{var_ticks:>10.1f} {TICKS_PER_SECOND / mean_ticks:>20.4f}"
         )
 
-    # 2. Run selected method(s)
+    # 2. Run all proposers, using a distinct seed for each stochastic run.
     metrics = OptimizationMetrics(throughput=args.throughput)
     target_t_ticks = args.throughput / TICKS_PER_SECOND
 
-    if args.method == "all":
-        results = compare_proposers(
-            system, args.item, metrics, target_t_ticks, scenarios=args.scenarios
+    run_results: dict[str, list[OptimizationResult]] = {}
+    for run_index in range(args.runs):
+        current_results = compare_proposers(
+            system,
+            args.item,
+            metrics,
+            target_t_ticks,
+            scenarios=args.scenarios,
+            random_seed=42 + run_index,
         )
-    elif args.method in ("milp_saa", "differential_evolution"):
-        res = run_minlp_solver(system, args.method, target_t_ticks, scenarios=args.scenarios)
-        results = {args.method: res}
-    elif args.method == "nd_proposer":
-        res = run_nd_proposer(args.item, metrics, system, target_t_ticks)
-        results = {"nd_proposer": res}
-    else:
-        raise ValueError(f"Unknown method: {args.method}")
+        for method, result in current_results.items():
+            run_results.setdefault(method, []).append(result)
 
     # 3. Print comparison table
-    print("\nSolver results")
-    method_width = max(45, max(len(res.solver_name) for res in results.values()))
+    print(
+        f"\nMonte Carlo results: {args.runs} run(s) "
+        "(mean / sample variance)"
+    )
+    method_width = max(
+        45,
+        max(
+            len(result.solver_name)
+            for results in run_results.values()
+            for result in results
+        ),
+    )
     header = (
-        f"{'Method':<{method_width}} | {'Machines':>8} | "
-        f"{'Throughput (items/s)':>20} | {'Time (s)':>8} | {'Status':>10}"
+        f"{'Method':<{method_width}} | {'Machines mean / var':>20} | "
+        f"{'Throughput mean / var':>24} | {'Time mean / var':>20} | "
+        f"{'Success':>9}"
     )
     print(header)
     print("-" * len(header))
 
-    for res in results.values():
-        status = "FEASIBLE" if res.success else "INFEASIBLE"
+    for results in run_results.values():
+        representative = results[0]
+        success_count = sum(result.success for result in results)
         print(
-            f"{res.solver_name:<{method_width}} | {res.total_cost:>8.0f} | "
-            f"{res.expected_throughput_sec:>20.4f} | "
-            f"{res.execution_time_seconds:>8.3f} | {status:>10}"
+            f"{representative.solver_name:<{method_width}} | "
+            f"{format_mean_variance([r.total_cost for r in results], 2):>20} | "
+            f"{format_mean_variance([r.expected_throughput_sec for r in results], 4):>24} | "
+            f"{format_mean_variance([r.execution_time_seconds for r in results], 3):>20} | "
+            f"{success_count:>3}/{len(results):<5}"
         )
 
-    print("\nMachine allocations")
-    for res in results.values():
-        print(f"\n{res.solver_name}:")
-        for m_id, count in res.machine_counts.items():
-            print(f"  {m_id:<30} {count:>3} machine(s)")
+    print("\nMachine allocations (mean / sample variance)")
+    for results in run_results.values():
+        representative = results[0]
+        machine_ids = sorted(
+            {machine_id for result in results for machine_id in result.machine_counts}
+        )
+        print(f"\n{representative.solver_name}:")
+        for machine_id in machine_ids:
+            allocation_stats = format_mean_variance(
+                [float(result.machine_counts.get(machine_id, 0)) for result in results],
+                2,
+            )
+            print(f"  {machine_id:<30} {allocation_stats:>20}")
 
-    # 4. Construct System from best feasible result
-    feasible_results = [r for r in results.values() if r.success]
-    best_result = min(feasible_results, key=lambda r: r.total_cost) if feasible_results else list(results.values())[0]
+    # 4. Use the best observed individual run to build a concrete system.
+    all_results = [result for results in run_results.values() for result in results]
+    feasible_results = [result for result in all_results if result.success]
+    best_result = (
+        min(feasible_results, key=lambda result: result.total_cost)
+        if feasible_results
+        else min(all_results, key=lambda result: result.total_cost)
+    )
 
     if feasible_results:
-        print(f"\nBest feasible configuration: {best_result.solver_name}")
+        print(f"\nBest observed feasible run: {best_result.solver_name}")
     else:
-        print(f"\nNo feasible result; using {best_result.solver_name} as fallback.")
+        print(
+            "\nNo feasible run; using the lowest-cost result from "
+            f"{best_result.solver_name}."
+        )
     print(
         f"Machines: {int(best_result.total_cost)} | "
         f"Throughput: {best_result.expected_throughput_sec:.4f} items/s"
     )
 
-    optimized_system = MINLPProposer.system_with_machine_counts(system, best_result.x_vector)
+    optimized_system = MINLPProposer.system_with_machine_counts(
+        system, best_result.x_vector
+    )
     print(
         f"Optimized system: {len(optimized_system.machines)} machines, "
         f"{len(optimized_system.pipes)} pipes."
