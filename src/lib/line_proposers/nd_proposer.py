@@ -16,8 +16,9 @@ from resources.config import TICKS_PER_SECOND
 
 
 class NonDeterministicProposer(LineProposer):
-    def __init__(self):
+    def __init__(self, verbose: bool = True):
         self.recipe_graph = RecipeGraph.from_all_machines()
+        self.verbose = verbose
 
     # Macro logic
     def __call__(self, wanted_output_item: Item, optimization_metrics: OptimizationMetrics) -> System:
@@ -36,7 +37,8 @@ class NonDeterministicProposer(LineProposer):
 
         # initial_machine_counts = np.ones(len(self.system.machines)) # TODO: Swap for Jensen Inequality estimate
         initial_machine_counts = jensen_lower_bound(self.system, target_throughput)
-        print("KIG HER:", expected_throughput_of_system(self.system, initial_machine_counts))
+        if self.verbose:
+            print("KIG HER:", expected_throughput_of_system(self.system, initial_machine_counts))
 
         return self._optimize_system(initial_machine_counts, target_throughput)
 
@@ -44,8 +46,9 @@ class NonDeterministicProposer(LineProposer):
         if not self.system.machines:
             return self.system
 
-        print("#" * 70)
-        print(f"Target throughput: {target_throughput} items/second")
+        if self.verbose:
+            print("#" * 70)
+            print(f"Target throughput: {target_throughput} items/second")
         max_iter = 10
         i = 0
         expected_system_throughput_history = [expected_throughput_of_system(self.system, x)]
@@ -58,12 +61,14 @@ class NonDeterministicProposer(LineProposer):
             curr_throughput = expected_throughput_of_system(self.system, x)
             expected_system_throughput_history.append(curr_throughput)
 
-            print(f"Iteration: {i + 1} | Expected throughput: {curr_throughput} | Gains: {gain_list}")
+            if self.verbose:
+                print(f"Iteration: {i + 1} | Expected throughput: {curr_throughput} | Gains: {gain_list}")
 
             i += 1
 
-        print("Done!")
-        print("#" * 70)
+        if self.verbose:
+            print("Done!")
+            print("#" * 70)
 
         return self.system_with_machine_counts(self.system, x), x
 

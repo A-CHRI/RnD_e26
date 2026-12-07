@@ -61,7 +61,7 @@ def run_nd_proposer(
 ) -> OptimizationResult:
     """Run the project's NonDeterministicProposer from nd_proposer.py."""
     start_time = time.perf_counter()
-    nd_p = NonDeterministicProposer()
+    nd_p = NonDeterministicProposer(verbose=False)
     nd_system, x_nd = nd_p(Item(item_id), metrics)
     elapsed_time = time.perf_counter() - start_time
 
@@ -144,29 +144,33 @@ def main():
     )
     args = parser.parse_args()
 
-    print("=" * 80)
-    print("ASSEMBLY LINE BALANCING: PROPOSER & SOLVER COMPARISON")
-    print("=" * 80)
-    print(f"Target Item:            {args.item}")
-    print(f"Target Throughput:      {args.throughput:.4f} items/second ({args.throughput / TICKS_PER_SECOND:.6f} items/tick)")
-    print(f"Ticks Per Second:       {TICKS_PER_SECOND}")
-    print(f"Selected Method:        {args.method}")
-    print("=" * 80)
+    print("Assembly-line optimization")
+    print("=" * 72)
+    print(f"Item:               {args.item}")
+    print(
+        f"Target throughput:  {args.throughput:.4f} items/s "
+        f"({args.throughput / TICKS_PER_SECOND:.6f} items/tick)"
+    )
+    print(f"Method:             {args.method}")
 
     # 1. Build recipe subgraph and base system
     recipe_graph = RecipeGraph.from_all_machines()
     compound_recipe = recipe_graph.find_subgraph(args.item)
     system = compound_recipe.return_as_system(args.item)
 
-    print(f"\nAssembly line recipe requires {len(system.machines)} machine stages:")
+    print(f"\nRecipe stages ({len(system.machines)})")
+    print(
+        f"{'#':>3}  {'Machine':<24} {'Mean (ticks)':>13} "
+        f"{'Variance':>10} {'Capacity (items/s)':>20}"
+    )
+    print("-" * 76)
     for i, m in enumerate(system.machines):
         alpha, beta = m.get_duration
         mean_ticks = alpha / beta
         var_ticks = alpha / (beta ** 2)
         print(
-            f"  Stage {i + 1:02d}: {m.id:<22} "
-            f"| E[t_i] = {mean_ticks:6.1f} ticks, Var = {var_ticks:4.1f} "
-            f"| Cap/machine = {TICKS_PER_SECOND / mean_ticks:.4f} items/s"
+            f"{i + 1:>3}  {m.label:<24} {mean_ticks:>13.1f} "
+            f"{var_ticks:>10.1f} {TICKS_PER_SECOND / mean_ticks:>20.4f}"
         )
 
     # 2. Run selected method(s)
@@ -187,45 +191,50 @@ def main():
         raise ValueError(f"Unknown method: {args.method}")
 
     # 3. Print comparison table
-    print("\n" + "=" * 80)
-    print("OPTIMIZATION RESULTS SUMMARY")
-    print("=" * 80)
-    header = f"{'Method':<45} | {'Cost':<5} | {'E[T] items/s':<13} | {'Time (s)':<9} | {'Status'}"
+    print("\nSolver results")
+    method_width = max(45, max(len(res.solver_name) for res in results.values()))
+    header = (
+        f"{'Method':<{method_width}} | {'Machines':>8} | "
+        f"{'Throughput (items/s)':>20} | {'Time (s)':>8} | {'Status':>10}"
+    )
     print(header)
-    print("-" * 80)
+    print("-" * len(header))
 
-    for key, res in results.items():
+    for res in results.values():
         status = "FEASIBLE" if res.success else "INFEASIBLE"
         print(
-            f"{res.solver_name:<45} | "
-            f"{res.total_cost:<5.0f} | "
-            f"{res.expected_throughput_sec:<13.4f} | "
-            f"{res.execution_time_seconds:<9.3f} | "
-            f"{status}"
+            f"{res.solver_name:<{method_width}} | {res.total_cost:>8.0f} | "
+            f"{res.expected_throughput_sec:>20.4f} | "
+            f"{res.execution_time_seconds:>8.3f} | {status:>10}"
         )
 
-    print("\nDetailed Machine Allocation per Stage (x*):")
-    print("-" * 80)
-    for key, res in results.items():
-        print(f"\n>>> {res.solver_name}:")
-        print(f"    Allocation Vector: {res.x_vector.tolist()}")
+    print("\nMachine allocations")
+    for res in results.values():
+        print(f"\n{res.solver_name}:")
         for m_id, count in res.machine_counts.items():
-            print(f"      - {m_id:<22}: {count} machine(s)")
+            print(f"  {m_id:<30} {count:>3} machine(s)")
 
     # 4. Construct System from best feasible result
     feasible_results = [r for r in results.values() if r.success]
     best_result = min(feasible_results, key=lambda r: r.total_cost) if feasible_results else list(results.values())[0]
 
-    print("\n" + "=" * 80)
-    print(f"Best Feasible Configuration: {best_result.solver_name}")
-    print(f"Total Machines: {int(best_result.total_cost)} (Achieved E[T] = {best_result.expected_throughput_sec:.4f} items/s)")
-    print("=" * 80)
+    if feasible_results:
+        print(f"\nBest feasible configuration: {best_result.solver_name}")
+    else:
+        print(f"\nNo feasible result; using {best_result.solver_name} as fallback.")
+    print(
+        f"Machines: {int(best_result.total_cost)} | "
+        f"Throughput: {best_result.expected_throughput_sec:.4f} items/s"
+    )
 
     optimized_system = MINLPProposer.system_with_machine_counts(system, best_result.x_vector)
-    print(f"\nSuccessfully built optimized System with {len(optimized_system.machines)} machine nodes and {len(optimized_system.pipes)} pipe edges.")
+    print(
+        f"Optimized system: {len(optimized_system.machines)} machines, "
+        f"{len(optimized_system.pipes)} pipes."
+    )
 
     if args.illustrate:
-        print("\nIllustrating System Graph:")
+        print("\nSystem graph:")
         optimized_system.illustrate(layout="hierarchical")
 
     return 0
