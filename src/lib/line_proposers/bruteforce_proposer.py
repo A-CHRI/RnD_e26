@@ -39,7 +39,7 @@ class BruteforceProposer(LineProposer):
         def _get_throughput(machine_count: tuple[int]) -> float:
             # Calculate the expected throughput of the system with the current machine counts
             expected_throughput = expected_throughput_of_system(system, np.array(machine_count)) * 20
-            print(machine_count, expected_throughput)
+            print(f"{machine_count}: {expected_throughput}", end="\r")
             return expected_throughput
                 
         while True:
@@ -49,7 +49,7 @@ class BruteforceProposer(LineProposer):
 
             # If the current throughput meets or exceeds the target, return the system with the current machine counts
             if current_throughput >= target_throughput:
-                return LineProposer.system_with_machine_counts(system, np.array(current_machine_count))
+                return LineProposer.system_with_machine_counts(system, np.array(current_machine_count)), np.array(current_machine_count)
 
             # Add children to option queue
             for i, _ in enumerate(system.machines):

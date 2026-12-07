@@ -32,10 +32,36 @@ if str(src_dir) not in sys.path:
 import numpy as np
 
 from resources.config import TICKS_PER_SECOND
-from lib import Item, NonDeterministicProposer, OptimizationMetrics, OptimizationResult, RecipeGraph
+from lib import Item, NonDeterministicProposer, OptimizationMetrics, OptimizationResult, RecipeGraph, BruteforceProposer
 from lib.line_proposers.lib import expected_throughput_of_system
 from lib.line_proposers.minlp_proposer import MINLPProposer
 
+
+def run_bruteforce_proposer(
+    item_id: str,
+    metrics: OptimizationMetrics,
+    system,
+    target_t_ticks: float,
+) -> OptimizationResult:
+    """Run the project's BruteForceProposer from bruteforce_proposer.py."""
+    start_time = time.perf_counter()
+    bf_p = BruteforceProposer()
+    bf_system, x_bf = bf_p(Item(item_id), metrics)
+    elapsed_time = time.perf_counter() - start_time
+
+    achieved_ticks = expected_throughput_of_system(system, x_bf)
+
+    return OptimizationResult(
+        solver_name="BruteForceProposer (bruteforce_proposer.py)",
+        success=bool(achieved_ticks >= target_t_ticks * 0.999),
+        machine_counts={m.id: int(x_bf[i]) for i, m in enumerate(system.machines)},
+        x_vector=x_bf,
+        total_cost=float(np.sum(x_bf)),
+        expected_throughput_ticks=achieved_ticks,
+        expected_throughput_sec=achieved_ticks * TICKS_PER_SECOND,
+        execution_time_seconds=elapsed_time,
+        message="Completed via bruteforce_proposer.py",
+    )
 
 def run_minlp_solver(
     system,
@@ -102,6 +128,11 @@ def compare_proposers(
 
     # 3. Project's proposed algorithm (nd_proposer)
     results["nd_proposer"] = run_nd_proposer(
+        item_id, metrics, system, target_t_ticks
+    )
+
+    # 4. Brute-force baseline (bruteforce_proposer)
+    results["bruteforce_proposer"] = run_bruteforce_proposer(
         item_id, metrics, system, target_t_ticks
     )
 
