@@ -1,8 +1,15 @@
-from lib import Application, NaiveProposer, NonDeterministicProposer, MINLPProposer, Item, OptimizationMetrics, System
+from lib import Application, NaiveProposer, NonDeterministicProposer, MINLPProposer, Item, OptimizationMetrics, System, BruteforceProposer
 
 def app() -> None:
     app = Application()
     app.run()
+
+def bruteforce_proposer() -> None:
+    bruteProposer = BruteforceProposer()
+    system = bruteProposer(
+        Item.bronze_ingot(), 
+        OptimizationMetrics(throughput=0.11))
+    system.illustrate(layout="hierarchical")
 
 def naive_proposer() -> None:
     naiveProposer = NaiveProposer()
