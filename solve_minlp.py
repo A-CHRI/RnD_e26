@@ -138,9 +138,9 @@ def compare_proposers(
     )
 
     # 4. Brute-force baseline (bruteforce_proposer)
-    results["bruteforce_proposer"] = run_bruteforce_proposer(
-        item_id, metrics, system, target_t_ticks
-    )
+    # results["bruteforce_proposer"] = run_bruteforce_proposer(
+    #     item_id, metrics, system, target_t_ticks
+    # )
 
     return results
 

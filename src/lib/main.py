@@ -1,9 +1,5 @@
-from lib import Application, NaiveProposer, NonDeterministicProposer, MINLPProposer, Item, OptimizationMetrics, System, BruteforceProposer
+from lib import NaiveProposer, NonDeterministicProposer, MINLPProposer, Item, OptimizationMetrics, System, BruteforceProposer
 from lib.line_proposers import RecipeGraph
-
-def app() -> None:
-    app = Application()
-    app.run()
 
 def bruteforce_proposer() -> None:
     bruteProposer = BruteforceProposer()
