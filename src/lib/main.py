@@ -15,6 +15,6 @@ def main():
 
     assembly_line = recipe_graph.get_assembly_line_subgraph(Item.industrial_diamond())
 
-    scaled_assembly_line = CustomTaskScaler.scale(assembly_line, 0.05)
-    
+    scaled_assembly_line = CustomTaskScaler.scale(assembly_line, 0.9)
+
     illustrate_assembly_line(scaled_assembly_line)

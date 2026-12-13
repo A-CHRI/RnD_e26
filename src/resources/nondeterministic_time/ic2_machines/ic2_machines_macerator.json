@@ -1,6 +1,7 @@
 {
   "id": "macerator",
   "name": "Macerator",
+  "cost": 1,
   "base_specs": {
     "mean_duration_ticks": 300,
     "variance_duration": 2

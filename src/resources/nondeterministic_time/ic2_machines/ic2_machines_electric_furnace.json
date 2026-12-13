@@ -1,6 +1,7 @@
 {
   "id": "electric_furnace",
   "name": "Electric Furnace",
+  "cost": 1,
   "base_specs": {
     "mean_duration_ticks": 130,
     "variance_duration": 2

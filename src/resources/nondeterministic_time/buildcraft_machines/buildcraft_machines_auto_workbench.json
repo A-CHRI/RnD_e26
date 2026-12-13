@@ -6,6 +6,7 @@
     "energy_required": false,
     "energy_type": "None",
     "internal_energy_buffer_mj": 0,
+    "cost": 1,
     "base_specs": {
         "duration_ticks": 0,
         "duration_seconds": 0.0,

@@ -1,6 +1,7 @@
 {
   "id": "canning_machine",
   "name": "Canning Machine",
+  "cost": 1,
   "base_specs": {
     "mean_duration_ticks": 100,
     "variance_duration": 2

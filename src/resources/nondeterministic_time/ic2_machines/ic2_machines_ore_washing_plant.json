@@ -1,6 +1,7 @@
 {
   "id": "ore_washing_plant",
   "name": "Ore Washing Plant",
+  "cost": 1,
   "base_specs": {
     "mean_duration_ticks": 400,
     "variance_duration": 2

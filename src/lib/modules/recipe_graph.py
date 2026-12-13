@@ -80,6 +80,7 @@ def _load_recipes_from_folders(paths: list[Path]) -> list[tuple[Recipe, Machine]
             # Instantiate machine
             machine = Machine(
                 data["id"], 
+                data["cost"],
                 data["base_specs"]["mean_duration_ticks"] / TICKS_PER_SECOND, # Convert to seconds
                 data["base_specs"]["variance_duration"] / (TICKS_PER_SECOND**2) # Convert to seconds
                 ) 

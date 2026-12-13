@@ -1,6 +1,7 @@
 {
   "id": "thermal_centrifuge",
   "name": "Thermal Centrifuge",
+  "cost": 1,
   "base_specs": {
     "mean_duration_ticks": 500,
     "variance_duration": 2

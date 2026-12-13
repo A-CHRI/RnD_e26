@@ -124,6 +124,21 @@ def illustrate_assembly_line(
         target = ", ".join(s.item.id.replace("_", " ").title() for s in graph.recipe_machine_pairs[root_idx][0].outputs)
         ax.set_title(f"Assembly Line: {target}", fontsize=13, fontweight="bold", pad=12)
 
+        throughput = graph.compute_throughput(estimate_saa=False)
+        ax.text(
+            0.99,
+            0.98,
+            f"Throughput (theoretical): {throughput:.4f} items/s",
+            transform=ax.transAxes,
+            ha="right",
+            va="top",
+            fontsize=9.5,
+            fontweight="bold",
+            color="#263238",
+            bbox=dict(boxstyle="round,pad=0.45", fc="#F5F5F5", ec="#90A4AE", lw=1.2),
+            zorder=4,
+        )
+
     ax.set_xlim(min_x - 0.7, max_x + 0.7)
     ax.set_ylim(min_y - 0.7, max_y + 0.7)
     ax.axis("off")

@@ -6,6 +6,7 @@ from lib.modules.machine import Machine
 import numpy as np
 import scipy.integrate as integrate
 import scipy.stats as stats
+from functools import lru_cache
 
 if TYPE_CHECKING:
     from lib.modules.recipe_graph import Recipe
@@ -22,11 +23,18 @@ class AssemblyLineGraph:
         
         self.recipe_machine_pairs: list[tuple[Recipe, Machine, MachineParameters]] = recipe_machine_pairs
         
-    def compute_throughput(self, num_intervals: int = 1000, estimate_saa: bool = False, num_samples: int = 1000) -> float:
+    @lru_cache
+    def compute_throughput(self, x_overwrite: tuple[int, ...] | None = None, num_intervals: int = 1000, estimate_saa: bool = False, num_samples: int = 1000) -> float:
+        machine_counts = (
+            np.asarray(x_overwrite, dtype=float)
+            if x_overwrite is not None
+            else np.array([m_info.multiplicity for _, _, m_info in self.recipe_machine_pairs], dtype=float)
+        )
+
         if estimate_saa:
             task_time_instances = [
-                (params.d_coeff * machine.get_processing_time_instances(num_samples)) / params.multiplicity
-                for _, machine, params in self.recipe_machine_pairs
+                (params.d_coeff * machine.get_processing_time_instances(num_samples)) / machine_count
+                for (_, machine, params), machine_count in zip(self.recipe_machine_pairs, machine_counts)
             ]
             return 1 / float(np.mean(np.max(task_time_instances, axis=0)))
 
@@ -35,25 +43,25 @@ class AssemblyLineGraph:
 
         # This does some smart initial value setting for the integration to be faster and more accurate. 
         lower_a = max( 
-            (params.d_coeff / params.multiplicity)
+            (params.d_coeff / machine_count)
             * stats.gamma.ppf(1e-8, a=machine.alpha, scale=1.0 / machine.beta)
-            for _, machine, params in self.recipe_machine_pairs
+            for (_, machine, params), machine_count in zip(self.recipe_machine_pairs, machine_counts)
         )
         # Determine upper bound < infty with little loss
         upper_b = max(
-            (params.d_coeff / params.multiplicity)
+            (params.d_coeff / machine_count)
             * stats.gamma.isf(1e-8, a=machine.alpha, scale=1.0 / machine.beta)
-            for _, machine, params in self.recipe_machine_pairs
+            for (_, machine, params), machine_count in zip(self.recipe_machine_pairs, machine_counts)
         )
 
         # Integrate using simpson's rule
         z = np.linspace(lower_a, upper_b, num_intervals)
         cdf_prod = np.ones_like(z)
-        for _, machine, params in self.recipe_machine_pairs:
+        for (_, machine, params), machine_count in zip(self.recipe_machine_pairs, machine_counts):
             cdf_prod *= stats.gamma.cdf(
                 z,
                 a=machine.alpha,
-                scale=params.d_coeff / (params.multiplicity * machine.beta),
+                scale=params.d_coeff / (machine_count * machine.beta),
             )
         expected_cycle_time = lower_a + float(integrate.simpson(1.0 - cdf_prod, x=z))
 

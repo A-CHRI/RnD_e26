@@ -1,6 +1,7 @@
 {
   "id": "compressor",
   "name": "Compressor",
+  "cost": 1,
   "base_specs": {
     "mean_duration_ticks": 400,
     "variance_duration": 2

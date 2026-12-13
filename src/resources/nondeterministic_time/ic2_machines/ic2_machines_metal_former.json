@@ -1,6 +1,7 @@
 {
   "id": "metal_former",
   "name": "Metal Former",
+  "cost": 1,
   "base_specs": {
     "mean_duration_ticks": 200,
     "variance_duration": 2

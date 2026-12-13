@@ -2,8 +2,9 @@ from functools import lru_cache
 import numpy as np
 
 class Machine:
-    def __init__(self, id: str, processing_time_mean: float, processing_time_variance: float):
+    def __init__(self, id: str, cost: float, processing_time_mean: float, processing_time_variance: float):
         self.id: str = id
+        self.cost: float = cost
 
         # Gamma distribution parameters
         # Derived from formulas on https://en.wikipedia.org/wiki/Gamma_distribution
