@@ -1,36 +1,17 @@
-from lib import Application, NaiveProposer, NonDeterministicProposer, MINLPProposer, Item, OptimizationMetrics, System
+from lib.modules.visualize import illustrate_assembly_line
+from lib.modules.item import Item
+from lib.modules.recipe_graph import RecipeGraph
+from pathlib import Path
 
-def app() -> None:
-    app = Application()
-    app.run()
+import numpy as np
 
-def naive_proposer() -> None:
-    naiveProposer = NaiveProposer()
-    system = naiveProposer(
-        Item.bronze_ingot(), 
-        OptimizationMetrics(throughput=0.11))
-    system.illustrate(layout="hierarchical")
+def main():
+    # Load Recipes from buildcraft machines and ic2 machines
+    recipe_graph = RecipeGraph.from_folders([
+        Path("resources/nondeterministic_time/buildcraft_machines/"), 
+        Path("resources/nondeterministic_time/ic2_machines")
+    ])
 
-def nd_proposer() -> None:
-    nd_proposer = NonDeterministicProposer()
-    system, _ = nd_proposer(
-        Item.bronze_ingot(), 
-        OptimizationMetrics(throughput=0.11))
-    system.illustrate(layout="hierarchical")
+    assembly_line_subgraph = recipe_graph.get_assembly_line_subgraph(Item.industrial_diamond())
 
-def minlp_proposer() -> None:
-    minlp_p = MINLPProposer()
-    system = minlp_p(
-        Item.bronze_ingot(),
-        OptimizationMetrics(throughput=0.11),
-    )
-    system.illustrate(layout="hierarchical")
-
-
-def main() -> None:
-    s = System.coal_to_diamond_line()
-
-    print(s.illustrate())
-    print(s.compute_throughput())
-
-    s.compute_utilization()
+    illustrate_assembly_line(assembly_line_subgraph)

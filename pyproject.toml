@@ -16,10 +16,6 @@ dependencies = [
 
 [project.scripts]
 main = "lib.main:main"
-app = "lib.main:app"
-naive_proposer = "lib.main:naive_proposer"
-nd_proposer = "lib.main:nd_proposer"
-minlp_proposer = "lib.main:minlp_proposer"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
