@@ -1,646 +1,648 @@
 {
-  "id": "auto_workbench",
-  "name": "Auto Workbench",
-  "mod": "BuildCraft",
-  "tier": 1,
-  "energy_required": false,
-  "energy_type": "None",
-  "internal_energy_buffer_mj": 0,
-  "base_specs": {
-    "duration_ticks": 0,
-    "duration_seconds": 0.0,
-    "energy_per_tick": 0,
-    "description": "Crafting is instantaneous upon item extraction from adjacent pipes, wooden extraction pipes, or adjacent inventories."
-  },
-  "overclocker_support": false,
-  "supported_upgrades": [],
-  "primary_recipes": [
-    {
-        "input": [
-            {
-                "item": "coal_dust",
-                "amount": 8
-            },
-            {
-                "item": "flint",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "coal_ball",
-                "amount": 1
-            }
-        ]
+    "id": "auto_workbench",
+    "name": "Auto Workbench",
+    "mod": "BuildCraft",
+    "tier": 1,
+    "energy_required": false,
+    "energy_type": "None",
+    "internal_energy_buffer_mj": 0,
+    "base_specs": {
+        "duration_ticks": 0,
+        "duration_seconds": 0.0,
+        "mean_duration_ticks": 1.0,
+        "variance_duration": 0.01,
+        "energy_per_tick": 0,
+        "description": "Crafting is instantaneous upon item extraction from adjacent pipes, wooden extraction pipes, or adjacent inventories."
     },
-    {
-        "input": [
-            {
-                "item": "compressed_coal_ball",
-                "amount": 8
-            }
-        ],
-        "output": [
-            {
-                "item": "coal_chunk",
-                "amount": 1
-            }
-        ]
+    "overclocker_support": false,
+    "supported_upgrades": [],
+    "primary_recipes": [
+        {
+            "input": [
+                {
+                    "item": "coal_dust",
+                    "amount": 8
+                },
+                {
+                    "item": "flint",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "coal_ball",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "compressed_coal_ball",
+                    "amount": 8
+                }
+            ],
+            "output": [
+                {
+                    "item": "coal_chunk",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "glass",
+                    "amount": 6
+                }
+            ],
+            "output": [
+                {
+                    "item": "glass_pane",
+                    "amount": 16
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "copper_ingot",
+                    "amount": 3
+                }
+            ],
+            "output": [
+                {
+                    "item": "copper_cable",
+                    "amount": 6
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "copper_cable",
+                    "amount": 1
+                },
+                {
+                    "item": "rubber",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "insulated_copper_cable",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "insulated_copper_cable",
+                    "amount": 6
+                },
+                {
+                    "item": "redstone",
+                    "amount": 2
+                },
+                {
+                    "item": "refined_iron",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "electronic_circuit",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "tin_ingot",
+                    "amount": 4
+                },
+                {
+                    "item": "insulated_copper_cable",
+                    "amount": 2
+                },
+                {
+                    "item": "redstone",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "re_battery",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "refined_iron",
+                    "amount": 8
+                }
+            ],
+            "output": [
+                {
+                    "item": "machine_block",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "re_battery",
+                    "amount": 1
+                },
+                {
+                    "item": "machine_block",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "generator",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "coal_dust",
+                    "amount": 3
+                },
+                {
+                    "item": "glass",
+                    "amount": 3
+                },
+                {
+                    "item": "electronic_circuit",
+                    "amount": 2
+                },
+                {
+                    "item": "generator",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "solar_panel",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "gold_ingot",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "gold_cable",
+                    "amount": 4
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "refined_iron",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "hv_cable",
+                    "amount": 4
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "copper_cable",
+                    "amount": 4
+                },
+                {
+                    "item": "re_battery",
+                    "amount": 1
+                },
+                {
+                    "item": "wood_planks",
+                    "amount": 4
+                }
+            ],
+            "output": [
+                {
+                    "item": "lv_transformer",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "gold_cable",
+                    "amount": 4
+                },
+                {
+                    "item": "lv_transformer",
+                    "amount": 1
+                },
+                {
+                    "item": "machine_block",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "mv_transformer",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "hv_cable",
+                    "amount": 4
+                },
+                {
+                    "item": "mv_transformer",
+                    "amount": 1
+                },
+                {
+                    "item": "machine_block",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "hv_transformer",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "solar_panel",
+                    "amount": 8
+                },
+                {
+                    "item": "lv_transformer",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "low_voltage_solar_array",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "low_voltage_solar_array",
+                    "amount": 8
+                },
+                {
+                    "item": "mv_transformer",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "medium_voltage_solar_array",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "medium_voltage_solar_array",
+                    "amount": 8
+                },
+                {
+                    "item": "hv_transformer",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "hv_solar_array",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "copper_dust",
+                    "amount": 3
+                },
+                {
+                    "item": "tin_dust",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "bronze_dust",
+                    "amount": 4
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "tiny_pile_iron_dust",
+                    "amount": 9
+                }
+            ],
+            "output": [
+                {
+                    "item": "iron_dust",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "tiny_pile_copper_dust",
+                    "amount": 9
+                }
+            ],
+            "output": [
+                {
+                    "item": "copper_dust",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "tiny_pile_tin_dust",
+                    "amount": 9
+                }
+            ],
+            "output": [
+                {
+                    "item": "tin_dust",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "tiny_pile_gold_dust",
+                    "amount": 9
+                }
+            ],
+            "output": [
+                {
+                    "item": "gold_dust",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "tiny_pile_lead_dust",
+                    "amount": 9
+                }
+            ],
+            "output": [
+                {
+                    "item": "lead_dust",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "tiny_pile_silver_dust",
+                    "amount": 9
+                }
+            ],
+            "output": [
+                {
+                    "item": "silver_dust",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "tiny_pile_uranium_235",
+                    "amount": 9
+                }
+            ],
+            "output": [
+                {
+                    "item": "uranium_235",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "iron_plate",
+                    "amount": 4
+                },
+                {
+                    "item": "electronic_circuit",
+                    "amount": 2
+                },
+                {
+                    "item": "machine_block",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "advanced_machine_block",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "carbon_fiber",
+                    "amount": 2
+                }
+            ],
+            "output": [
+                {
+                    "item": "carbon_mesh",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "iron_plate",
+                    "amount": 3
+                },
+                {
+                    "item": "copper_plate",
+                    "amount": 3
+                },
+                {
+                    "item": "tin_plate",
+                    "amount": 3
+                }
+            ],
+            "output": [
+                {
+                    "item": "mixed_metal_ingot",
+                    "amount": 6
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "advanced_alloy",
+                    "amount": 2
+                },
+                {
+                    "item": "carbon_plate",
+                    "amount": 2
+                },
+                {
+                    "item": "iron_plate",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "composite_armor",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "electronic_circuit",
+                    "amount": 2
+                },
+                {
+                    "item": "refined_iron",
+                    "amount": 4
+                },
+                {
+                    "item": "re_battery",
+                    "amount": 2
+                },
+                {
+                    "item": "machine_block",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "mfsu",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "copper_plate",
+                    "amount": 6
+                },
+                {
+                    "item": "electronic_circuit",
+                    "amount": 2
+                },
+                {
+                    "item": "machine_block",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "batbox",
+                    "amount": 1
+                }
+            ]
+        },
+        {
+            "input": [
+                {
+                    "item": "electronic_circuit",
+                    "amount": 1
+                },
+                {
+                    "item": "insulated_copper_cable",
+                    "amount": 6
+                },
+                {
+                    "item": "re_battery",
+                    "amount": 1
+                },
+                {
+                    "item": "refined_iron",
+                    "amount": 1
+                }
+            ],
+            "output": [
+                {
+                    "item": "mining_drill",
+                    "amount": 1
+                }
+            ]
+        }
+    ],
+    "inventory": {
+        "input_slots": 9,
+        "output_slots": 1,
+        "recipe_matrix_type": "3x3 ghost/template grid with shared input inventory"
     },
-    {
+    "piping_sidedness": {
         "input": [
-            {
-                "item": "glass",
-                "amount": 6
-            }
+            "top",
+            "bottom",
+            "north",
+            "south",
+            "east",
+            "west"
         ],
         "output": [
-            {
-                "item": "glass_pane",
-                "amount": 16
-            }
-        ]
+            "top",
+            "bottom",
+            "north",
+            "south",
+            "east",
+            "west"
+        ],
+        "extraction_mechanism": "Requires a Wooden Transport Pipe powered by an Engine (e.g., Redstone Engine) or an external item extraction pipe/gate attached to any valid face."
     },
-    {
-        "input": [
-            {
-                "item": "copper_ingot",
-                "amount": 3
-            }
-        ],
-        "output": [
-            {
-                "item": "copper_cable",
-                "amount": 6
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "copper_cable",
-                "amount": 1
-            },
-            {
-                "item": "rubber",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "insulated_copper_cable",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "insulated_copper_cable",
-                "amount": 6
-            },
-            {
-                "item": "redstone",
-                "amount": 2
-            },
-            {
-                "item": "refined_iron",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "electronic_circuit",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "tin_ingot",
-                "amount": 4
-            },
-            {
-                "item": "insulated_copper_cable",
-                "amount": 2
-            },
-            {
-                "item": "redstone",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "re_battery",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "refined_iron",
-                "amount": 8
-            }
-        ],
-        "output": [
-            {
-                "item": "machine_block",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "re_battery",
-                "amount": 1
-            },
-            {
-                "item": "machine_block",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "generator",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "coal_dust",
-                "amount": 3
-            },
-            {
-                "item": "glass",
-                "amount": 3
-            },
-            {
-                "item": "electronic_circuit",
-                "amount": 2
-            },
-            {
-                "item": "generator",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "solar_panel",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "gold_ingot",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "gold_cable",
-                "amount": 4
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "refined_iron",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "hv_cable",
-                "amount": 4
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "copper_cable",
-                "amount": 4
-            },
-            {
-                "item": "re_battery",
-                "amount": 1
-            },
-            {
-                "item": "wood_planks",
-                "amount": 4
-            }
-        ],
-        "output": [
-            {
-                "item": "lv_transformer",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "gold_cable",
-                "amount": 4
-            },
-            {
-                "item": "lv_transformer",
-                "amount": 1
-            },
-            {
-                "item": "machine_block",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "mv_transformer",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "hv_cable",
-                "amount": 4
-            },
-            {
-                "item": "mv_transformer",
-                "amount": 1
-            },
-            {
-                "item": "machine_block",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "hv_transformer",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "solar_panel",
-                "amount": 8
-            },
-            {
-                "item": "lv_transformer",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "low_voltage_solar_array",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "low_voltage_solar_array",
-                "amount": 8
-            },
-            {
-                "item": "mv_transformer",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "medium_voltage_solar_array",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "medium_voltage_solar_array",
-                "amount": 8
-            },
-            {
-                "item": "hv_transformer",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "hv_solar_array",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "copper_dust",
-                "amount": 3
-            },
-            {
-                "item": "tin_dust",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "bronze_dust",
-                "amount": 4
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "tiny_pile_iron_dust",
-                "amount": 9
-            }
-        ],
-        "output": [
-            {
-                "item": "iron_dust",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "tiny_pile_copper_dust",
-                "amount": 9
-            }
-        ],
-        "output": [
-            {
-                "item": "copper_dust",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "tiny_pile_tin_dust",
-                "amount": 9
-            }
-        ],
-        "output": [
-            {
-                "item": "tin_dust",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "tiny_pile_gold_dust",
-                "amount": 9
-            }
-        ],
-        "output": [
-            {
-                "item": "gold_dust",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "tiny_pile_lead_dust",
-                "amount": 9
-            }
-        ],
-        "output": [
-            {
-                "item": "lead_dust",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "tiny_pile_silver_dust",
-                "amount": 9
-            }
-        ],
-        "output": [
-            {
-                "item": "silver_dust",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "tiny_pile_uranium_235",
-                "amount": 9
-            }
-        ],
-        "output": [
-            {
-                "item": "uranium_235",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "iron_plate",
-                "amount": 4
-            },
-            {
-                "item": "electronic_circuit",
-                "amount": 2
-            },
-            {
-                "item": "machine_block",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "advanced_machine_block",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "carbon_fiber",
-                "amount": 2
-            }
-        ],
-        "output": [
-            {
-                "item": "carbon_mesh",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "iron_plate",
-                "amount": 3
-            },
-            {
-                "item": "copper_plate",
-                "amount": 3
-            },
-            {
-                "item": "tin_plate",
-                "amount": 3
-            }
-        ],
-        "output": [
-            {
-                "item": "mixed_metal_ingot",
-                "amount": 6
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "advanced_alloy",
-                "amount": 2
-            },
-            {
-                "item": "carbon_plate",
-                "amount": 2
-            },
-            {
-                "item": "iron_plate",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "composite_armor",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "electronic_circuit",
-                "amount": 2
-            },
-            {
-                "item": "refined_iron",
-                "amount": 4
-            },
-            {
-                "item": "re_battery",
-                "amount": 2
-            },
-            {
-                "item": "machine_block",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "mfsu",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "copper_plate",
-                "amount": 6
-            },
-            {
-                "item": "electronic_circuit",
-                "amount": 2
-            },
-            {
-                "item": "machine_block",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "batbox",
-                "amount": 1
-            }
-        ]
-    },
-    {
-        "input": [
-            {
-                "item": "electronic_circuit",
-                "amount": 1
-            },
-            {
-                "item": "insulated_copper_cable",
-                "amount": 6
-            },
-            {
-                "item": "re_battery",
-                "amount": 1
-            },
-            {
-                "item": "refined_iron",
-                "amount": 1
-            }
-        ],
-        "output": [
-            {
-                "item": "mining_drill",
-                "amount": 1
-            }
-        ]
+    "mechanics": {
+        "recipe_storage": "Retains recipe pattern in the 3x3 grid; does not consume the template items when depleted.",
+        "pipe_behavior": "Items inserted via pipes match any open matching slot in the configured 3x3 recipe grid. Excess or mismatched items are rejected.",
+        "adjacent_inventory_pulling": true
     }
-  ],
-  "inventory": {
-    "input_slots": 9,
-    "output_slots": 1,
-    "recipe_matrix_type": "3x3 ghost/template grid with shared input inventory"
-  },
-  "piping_sidedness": {
-    "input": [
-      "top",
-      "bottom",
-      "north",
-      "south",
-      "east",
-      "west"
-    ],
-    "output": [
-      "top",
-      "bottom",
-      "north",
-      "south",
-      "east",
-      "west"
-    ],
-    "extraction_mechanism": "Requires a Wooden Transport Pipe powered by an Engine (e.g., Redstone Engine) or an external item extraction pipe/gate attached to any valid face."
-  },
-  "mechanics": {
-    "recipe_storage": "Retains recipe pattern in the 3x3 grid; does not consume the template items when depleted.",
-    "pipe_behavior": "Items inserted via pipes match any open matching slot in the configured 3x3 recipe grid. Excess or mismatched items are rejected.",
-    "adjacent_inventory_pulling": true
-  }
 }

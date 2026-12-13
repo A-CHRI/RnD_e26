@@ -1,3 +1,27 @@
+from functools import lru_cache
+import numpy as np
+
 class Machine:
-    def __init__(self, id: str):
+    def __init__(self, id: str, processing_time_mean: float, processing_time_variance: float):
         self.id: str = id
+
+        # Gamma distribution parameters
+        # Derived from formulas on https://en.wikipedia.org/wiki/Gamma_distribution
+        self.alpha: float = processing_time_mean**2 / processing_time_variance
+        self.beta: float = processing_time_mean / processing_time_variance
+
+    def __eq__(self, other):
+        return self.id == other.id
+
+    def __hash__(self):
+        return hash(self.id)
+
+    @lru_cache()
+    def expected_processing_time(self, estimate_saa: bool = False, num_samples: int = 1000) -> float:
+        if estimate_saa:
+            return self.get_processing_time_instances(num_samples).mean().item()
+        return self.alpha / self.beta
+
+    def get_processing_time_instances(self, n: int = 1):
+        samples = np.random.gamma(self.alpha, 1 / self.beta, n) # expects theta, not beta
+        return samples

@@ -105,7 +105,7 @@ def illustrate_assembly_line(
         x, y = pos[idx]
         color = MACHINE_COLORS.get(machine.id, DEFAULT_COLOR)
         outputs = ", ".join(s.item.id.replace("_", " ") for s in recipe.outputs)
-        label = f"{machine.id.replace('_', ' ').title()}\n→ {outputs}\nd = {params.d_coeff:g}"
+        label = f"{machine.id.replace('_', ' ').title()}\n→ {outputs}\nd = {params.d_coeff:g}\nmultiplicity = {params.multiplicity}"
 
         ax.text(
             x,

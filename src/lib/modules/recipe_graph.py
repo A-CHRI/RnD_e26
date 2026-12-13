@@ -1,3 +1,4 @@
+from resources.config import TICKS_PER_SECOND
 from lib.modules.assembly_line_graph import AssemblyLineGraph, MachineParameters
 import json
 from pathlib import Path
@@ -58,12 +59,6 @@ class RecipeGraph:
             raise ValueError(f"No non-looping recipe tree produces item {item.id!r}")
         return longest_graph
 
-
-            
-
-            
-
-
 # ===================================================================================
 # Private methods
 # ===================================================================================
@@ -83,7 +78,11 @@ def _load_recipes_from_folders(paths: list[Path]) -> list[tuple[Recipe, Machine]
                 data = json.load(f)
             
             # Instantiate machine
-            machine = Machine(data["id"])
+            machine = Machine(
+                data["id"], 
+                data["base_specs"]["mean_duration_ticks"] / TICKS_PER_SECOND, # Convert to seconds
+                data["base_specs"]["variance_duration"] / (TICKS_PER_SECOND**2) # Convert to seconds
+                ) 
 
             # Instantiate recipes
             for recipe_data in data.get("primary_recipes", []):

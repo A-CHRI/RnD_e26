@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from lib.modules.machine import Machine
 import numpy as np
+import scipy.integrate as integrate
+import scipy.stats as stats
 
 if TYPE_CHECKING:
     from lib.modules.recipe_graph import Recipe
@@ -11,6 +13,7 @@ if TYPE_CHECKING:
 @dataclass
 class MachineParameters:
     d_coeff: float
+    multiplicity: int = 1
     
 
 class AssemblyLineGraph:
@@ -19,3 +22,39 @@ class AssemblyLineGraph:
         
         self.recipe_machine_pairs: list[tuple[Recipe, Machine, MachineParameters]] = recipe_machine_pairs
         
+    def compute_throughput(self, num_intervals: int = 1000, estimate_saa: bool = False, num_samples: int = 1000) -> float:
+        if estimate_saa:
+            task_time_instances = [
+                (params.d_coeff * machine.get_processing_time_instances(num_samples)) / params.multiplicity
+                for _, machine, params in self.recipe_machine_pairs
+            ]
+            return 1 / float(np.mean(np.max(task_time_instances, axis=0)))
+
+        # Theoretical approach: 1 / E[max_i Y_i], where Y_i = (d_i / x_i) * t_i
+        # E[max_i Y_i] = integral_0^inf (1 - prod_i F_{Y_i}(z)) dz
+
+        # This does some smart initial value setting for the integration to be faster and more accurate. 
+        lower_a = max( 
+            (params.d_coeff / params.multiplicity)
+            * stats.gamma.ppf(1e-8, a=machine.alpha, scale=1.0 / machine.beta)
+            for _, machine, params in self.recipe_machine_pairs
+        )
+        # Determine upper bound < infty with little loss
+        upper_b = max(
+            (params.d_coeff / params.multiplicity)
+            * stats.gamma.isf(1e-8, a=machine.alpha, scale=1.0 / machine.beta)
+            for _, machine, params in self.recipe_machine_pairs
+        )
+
+        # Integrate using simpson's rule
+        z = np.linspace(lower_a, upper_b, num_intervals)
+        cdf_prod = np.ones_like(z)
+        for _, machine, params in self.recipe_machine_pairs:
+            cdf_prod *= stats.gamma.cdf(
+                z,
+                a=machine.alpha,
+                scale=params.d_coeff / (params.multiplicity * machine.beta),
+            )
+        expected_cycle_time = lower_a + float(integrate.simpson(1.0 - cdf_prod, x=z))
+
+        return 1.0 / expected_cycle_time
