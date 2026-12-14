@@ -1,4 +1,4 @@
-from lib.task_scalers.custom_task_scaler import CustomTaskScaler
+from lib.task_scalers.custom_task_scaler import CustomTaskScaler, Stage2Algorithm
 from lib.modules.visualize import illustrate_assembly_line
 from lib.modules.item import Item
 from lib.modules.recipe_graph import RecipeGraph
@@ -13,8 +13,17 @@ def main():
         Path("resources/nondeterministic_time/ic2_machines")
     ])
 
-    assembly_line = recipe_graph.get_assembly_line_subgraph(Item.industrial_diamond())
+    assembly_line = recipe_graph.get_assembly_line_subgraph(Item.hv_transformer())
 
-    scaled_assembly_line = CustomTaskScaler.scale(assembly_line, 0.9)
+    print("Found graph")
+
+    scaled_assembly_line = CustomTaskScaler.scale(assembly_line, 0.11, Stage2Algorithm.BNB)
+
+    print("Scaled graph")
 
     illustrate_assembly_line(scaled_assembly_line)
+
+def compare_assembly_line_scalers():
+    pass    
+
+    

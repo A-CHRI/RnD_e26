@@ -104,7 +104,7 @@ def illustrate_assembly_line(
     for idx, (recipe, machine, params) in enumerate(graph.recipe_machine_pairs):
         x, y = pos[idx]
         color = MACHINE_COLORS.get(machine.id, DEFAULT_COLOR)
-        outputs = ", ".join(s.item.id.replace("_", " ") for s in recipe.outputs)
+        outputs = ", \n".join(s.item.id.replace("_", " ") for s in recipe.outputs)
         label = f"{machine.id.replace('_', ' ').title()}\n→ {outputs}\nd = {params.d_coeff:g}\nmultiplicity = {params.multiplicity}"
 
         ax.text(
@@ -128,7 +128,7 @@ def illustrate_assembly_line(
         ax.text(
             0.99,
             0.98,
-            f"Throughput (theoretical): {throughput:.4f} items/s",
+            f"Throughput (theoretical): {throughput:.4f} items/s \nTotal cost: {graph.compute_total_cost():.4f}",
             transform=ax.transAxes,
             ha="right",
             va="top",

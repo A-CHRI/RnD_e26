@@ -66,3 +66,10 @@ class AssemblyLineGraph:
         expected_cycle_time = lower_a + float(integrate.simpson(1.0 - cdf_prod, x=z))
 
         return 1.0 / expected_cycle_time
+
+    def compute_total_cost(self, x_overwrite: tuple[int] | None = None) -> float:
+        total_cost = 0
+        for i, (_, machine, params) in enumerate(self.recipe_machine_pairs):
+            machine_count = x_overwrite[i] if x_overwrite is not None else params.multiplicity
+            total_cost += machine.cost * machine_count
+        return total_cost
