@@ -1,4 +1,4 @@
-from resources.config import TICKS_PER_SECOND
+from resources.config import TICKS_PER_SECOND, VARIANCE_SCALE_FACTOR
 from lib.modules.assembly_line_graph import AssemblyLineGraph, MachineParameters
 import json
 from pathlib import Path
@@ -82,7 +82,7 @@ def _load_recipes_from_folders(paths: list[Path]) -> list[tuple[Recipe, Machine]
                 data["id"], 
                 data["cost"],
                 data["base_specs"]["mean_duration_ticks"] / TICKS_PER_SECOND, # Convert to seconds
-                data["base_specs"]["variance_duration"] / (TICKS_PER_SECOND**2) # Convert to seconds
+                VARIANCE_SCALE_FACTOR * data["base_specs"]["variance_duration"] / (TICKS_PER_SECOND**2) # Convert to seconds
                 ) 
 
             # Instantiate recipes

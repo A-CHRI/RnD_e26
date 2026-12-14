@@ -8,8 +8,8 @@ class Machine:
 
         # Gamma distribution parameters
         # Derived from formulas on https://en.wikipedia.org/wiki/Gamma_distribution
-        self.alpha: float = processing_time_mean**2 / processing_time_variance
-        self.beta: float = processing_time_mean / processing_time_variance
+        self.alpha: float = processing_time_mean**2 / processing_time_variance if processing_time_variance != 0 else processing_time_mean**2
+        self.beta: float = processing_time_mean / processing_time_variance if processing_time_variance != 0 else processing_time_mean
 
     def __eq__(self, other):
         return self.id == other.id
