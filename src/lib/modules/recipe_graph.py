@@ -34,8 +34,8 @@ class RecipeGraph:
 
 
     @classmethod
-    def from_folders(cls, paths: list[Path]):
-        recipe_machine_pairs = _load_recipes_from_folders(paths)
+    def from_folders(cls, paths: list[Path], variance_scale_factor: float = VARIANCE_SCALE_FACTOR):
+        recipe_machine_pairs = _load_recipes_from_folders(paths, variance_scale_factor=variance_scale_factor)
         return cls(recipe_machine_pairs)
 
     def get_assembly_line_subgraph(self, item: Item) -> AssemblyLineGraph:
@@ -63,7 +63,11 @@ class RecipeGraph:
 # Private methods
 # ===================================================================================
 
-def _load_recipes_from_folders(paths: list[Path]) -> list[tuple[Recipe, Machine]]:
+def _load_recipes_from_folders(
+    paths: list[Path],
+    *,
+    variance_scale_factor: float,
+) -> list[tuple[Recipe, Machine]]:
     recipe_machine_pairs: list[tuple[Recipe, Machine]] = []
     src_root = Path(__file__).resolve().parents[2]
 
@@ -81,8 +85,8 @@ def _load_recipes_from_folders(paths: list[Path]) -> list[tuple[Recipe, Machine]
             machine = Machine(
                 data["id"], 
                 data["cost"],
-                data["base_specs"]["mean_duration_ticks"] / TICKS_PER_SECOND, # Convert to seconds
-                VARIANCE_SCALE_FACTOR * data["base_specs"]["variance_duration"] / (TICKS_PER_SECOND**2) # Convert to seconds
+                data["base_specs"]["mean_duration_ticks"] / TICKS_PER_SECOND,
+                variance_scale_factor * data["base_specs"]["variance_duration"] / (TICKS_PER_SECOND**2),
                 ) 
 
             # Instantiate recipes
