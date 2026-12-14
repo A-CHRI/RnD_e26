@@ -13,11 +13,11 @@ def main():
         Path("resources/nondeterministic_time/ic2_machines")
     ])
 
-    assembly_line = recipe_graph.get_assembly_line_subgraph(Item.hv_transformer())
+    assembly_line = recipe_graph.get_assembly_line_subgraph(Item.advanced_machine_block())
 
     print("Found graph")
 
-    scaled_assembly_line = CustomTaskScaler.scale(assembly_line, 0.11, Stage2Algorithm.BNB)
+    scaled_assembly_line = CustomTaskScaler.scale(assembly_line, 0.11, Stage2Algorithm.COMBINATION)
 
     print("Scaled graph")
 

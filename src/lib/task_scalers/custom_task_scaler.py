@@ -46,22 +46,23 @@ class CustomTaskScaler(TaskScaler):
     @classmethod
     def _stage_2_greedy(cls, x: list[int], al: AssemblyLineGraph, target_throughput: float) -> list[int]:
         current_throughput = al.compute_throughput(tuple(x))
+        x_opt = x.copy()
 
         while current_throughput < target_throughput:
             weighted_gains = []
-            for i in range(len(x)):
-                x_copy = x.copy()
+            for i in range(len(x_opt)):
+                x_copy = x_opt.copy()
                 x_copy[i] += 1
                 _, machine, _ = al.recipe_machine_pairs[i]
                 weighted_gains.append((al.compute_throughput(tuple(x_copy)) - current_throughput) / machine.cost)
 
             # Pick machine giving most gain and add to x
             max_gain_index = weighted_gains.index(max(weighted_gains))
-            x[max_gain_index] += 1
+            x_opt[max_gain_index] += 1
 
-            current_throughput = al.compute_throughput(tuple(x))
+            current_throughput = al.compute_throughput(tuple(x_opt))
 
-        return x
+        return x_opt
 
     @classmethod
     def _stage_2_bnb(cls, x: list[int], al: AssemblyLineGraph, target_throughput: float, x_heuristic: list[int] | None = None) -> list[int]:
@@ -75,6 +76,8 @@ class CustomTaskScaler(TaskScaler):
         # Initialize best found solution
         best_x = x_heuristic if x_heuristic is not None else x
         best_cost = al.compute_total_cost(tuple(best_x)) if x_heuristic is not None else math.inf
+        
+        i = 0
 
         while len(state_queue) > 0:
             k, x_low, cost = state_queue.pop(0)
@@ -84,11 +87,13 @@ class CustomTaskScaler(TaskScaler):
                 break
             
             # If any of the frozen tasks' effective throughput is not above target_throughput, it will never result in a feasible solution
-            pass
+            if al.compute_subset_throughput(range(k), tuple(x_low)) < target_throughput:
+                continue
 
-            if al.compute_throughput(tuple(x_low)) > target_throughput:
+            if al.compute_throughput(tuple(x_low)) >= target_throughput:
                 best_cost = al.compute_total_cost(tuple(x_low))
                 best_x = x_low.copy()
+                break
             
             # Increment machine k and add state
             x_low_increment = x_low.copy()
@@ -101,6 +106,9 @@ class CustomTaskScaler(TaskScaler):
 
             # Sort based on cost to maintain priority queue
             state_queue.sort(key=lambda item: item[2]) 
+            print(f"Iteration {i}")
+            print(x_low)
+            i += 1
 
         return best_x
 
