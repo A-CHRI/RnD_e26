@@ -7,14 +7,18 @@ from enum import Enum
 class Stage2Algorithm(Enum):
     GREEDY = "greedy"
     BNB = "bnb"
+    BNB_NO_STAGE_1 = "bnb_no_stage_1"
     COMBINATION = "combination"
 
 class CustomTaskScaler(TaskScaler):
     @classmethod
     def scale(cls, al: AssemblyLineGraph, target_throughput: float, algorithm: Stage2Algorithm = Stage2Algorithm.GREEDY) -> AssemblyLineGraph:
-        x_initial_guess = cls._stage_1(al, target_throughput)
-        
-        x = cls._stage_2(x_initial_guess, al, target_throughput, algorithm)
+        if algorithm == Stage2Algorithm.BNB_NO_STAGE_1:
+            x = [1] * len(al.recipe_machine_pairs)
+            x = cls._stage_2_bnb(x, al, target_throughput)
+        else:
+            x_initial_guess = cls._stage_1(al, target_throughput)
+            x = cls._stage_2(x_initial_guess, al, target_throughput, algorithm)
 
         # Create new assembly line using the found x
         new_al = AssemblyLineGraph(al.adj_matrix, [(r, m, MachineParameters(d_coeff=m_info.d_coeff, multiplicity=x_i)) for (r, m, m_info), x_i in zip(al.recipe_machine_pairs, x)])
@@ -71,13 +75,18 @@ class CustomTaskScaler(TaskScaler):
         # 1. incrementing multiplicity indexed k
         # 2. incrementing k
 
+        order = tuple(sorted(
+            range(len(x)),
+            key=lambda j: al.recipe_machine_pairs[j][2].d_coeff * al.recipe_machine_pairs[j][1].expected_processing_time() / x[j],
+            reverse=True,
+        ))
         state_queue: list[(int, list[int], float)] = [(0, x, al.compute_total_cost(x))]
 
         # Initialize best found solution
         best_x = x_heuristic if x_heuristic is not None else x
         best_cost = al.compute_total_cost(tuple(best_x)) if x_heuristic is not None else math.inf
-        
-        i = 0
+
+        # i = 0
 
         while len(state_queue) > 0:
             k, x_low, cost = state_queue.pop(0)
@@ -87,9 +96,10 @@ class CustomTaskScaler(TaskScaler):
                 break
             
             # If any of the frozen tasks' effective throughput is not above target_throughput, it will never result in a feasible solution
-            if al.compute_subset_throughput(range(k), tuple(x_low)) < target_throughput:
+            if al.compute_subset_throughput(order[:k], tuple(x_low[j] for j in order[:k])) < target_throughput:
                 continue
 
+            # Check if the current partial / frozen solution satisfies the target_throughput
             if al.compute_throughput(tuple(x_low)) >= target_throughput:
                 best_cost = al.compute_total_cost(tuple(x_low))
                 best_x = x_low.copy()
@@ -97,7 +107,7 @@ class CustomTaskScaler(TaskScaler):
             
             # Increment machine k and add state
             x_low_increment = x_low.copy()
-            x_low_increment[k] += 1
+            x_low_increment[order[k]] += 1
             state_queue.append((k, x_low_increment, al.compute_total_cost(x_low_increment)))
 
             # Increment k if it is not already the maximum value
@@ -106,9 +116,9 @@ class CustomTaskScaler(TaskScaler):
 
             # Sort based on cost to maintain priority queue
             state_queue.sort(key=lambda item: item[2]) 
-            print(f"Iteration {i}")
-            print(x_low)
-            i += 1
+            # print(f"Iteration {i}")
+            # print(x_low)
+            # i += 1
 
         return best_x
 
