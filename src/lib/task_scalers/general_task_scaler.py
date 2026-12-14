@@ -1,10 +1,15 @@
 from lib.modules.assembly_line_graph import AssemblyLineGraph
 from abc import ABC, abstractmethod
+import time
 
 class TaskScaler(ABC):
     @classmethod
-    def __call__(cls, al: AssemblyLineGraph, target_throughput: float):
-        return cls.scale(al, target_throughput)
+    def time_solution(cls, al: AssemblyLineGraph, target_throughput: float):
+        start_time = time.perf_counter_ns()
+        scaled_assembly_line = cls.scale(al, target_throughput)
+        end_time = time.perf_counter_ns()
+
+        return scaled_assembly_line, (end_time - start_time) / 1e9 # ns to s
 
     @classmethod
     @abstractmethod
