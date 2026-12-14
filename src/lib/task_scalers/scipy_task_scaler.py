@@ -22,15 +22,9 @@ class ScipyTaskScaler(TaskScaler):
         num_scenarios: int = 1000,
     ) -> AssemblyLineGraph:
         """Return a scaled AssemblyLineGraph minimizing total machine cost."""
-        if target_throughput <= 0:
-            raise ValueError("target_throughput must be positive.")
-        if num_scenarios <= 0:
-            raise ValueError("num_scenarios must be positive.")
-
         n = len(al.recipe_machine_pairs)
-        if n == 0:
-            return AssemblyLineGraph(al.adj_matrix, [])
 
+        # Extract costs, d_i, t_i_s
         costs = np.array([m.cost for _, m, _ in al.recipe_machine_pairs], dtype=float)
         d_coeffs = np.array([p.d_coeff for _, _, p in al.recipe_machine_pairs], dtype=float)
         t_samples = np.array([
@@ -38,15 +32,16 @@ class ScipyTaskScaler(TaskScaler):
             for _, m, _ in al.recipe_machine_pairs
         ])
 
-        dt = d_coeffs[:, None] * t_samples
-        t_means = t_samples.mean(axis=1)
-        t_maxs = t_samples.max(axis=1)
+        # Pre-compute d_i * t_i_s for all i and s
+        dt = d_coeffs[:, np.newaxis] * t_samples # Outer product of d_i and t_i_s
+        t_means = t_samples.mean(axis=1) # Determine E[t_i]
+        t_maxs = t_samples.max(axis=1) # Determine max_i t_i
 
-        # Lower bound L from sample means; upper bound U from worst-case feasible cost slack
-        lower = np.maximum(1, np.ceil(d_coeffs * t_means * target_throughput)).astype(int)
-        x_safe = np.maximum(lower, np.ceil(d_coeffs * t_maxs * target_throughput)).astype(int)
-        delta_cost = float(np.dot(costs, x_safe - lower))
-        upper = lower + np.floor(delta_cost / costs).astype(int)
+        # Determine lower- and upper bound from worst-case feasible cost slack
+        lower = np.ceil(d_coeffs * t_means * target_throughput) # lower bound = ceil[d_i * E[t_i] * T_target]
+        x_feasible = np.maximum(lower, np.ceil(d_coeffs * t_maxs * target_throughput)) # x_feasible = max[lower, ceil[d_i * max_i t_i * T_target]]
+        delta_cost = float(np.dot(costs, x_feasible - lower)) # cost slack = sum[c_i * (x_feasible_i - lower_i)]
+        upper = lower + np.floor(delta_cost / costs) # upper bound = lower + floor[cost_slack / cost_i]
 
         # Decision vector: [x_0..x_{n-1}, y_0..y_{n-1}, C_0..C_{S-1}]
         num_vars = 2 * n + num_scenarios

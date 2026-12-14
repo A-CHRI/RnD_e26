@@ -92,7 +92,7 @@ def main() -> None:
     with _spinner(f"Simulating for {args.duration:g}s"):
         sim_throughput, sim_states = Simulation(
             scaled_assembly_line,
-            buffer_capacity=args.buffer_capacity,
+            buffer_capacity=args.buffer_capacity, # None = infinite buffer
             seed=args.seed,
         ).simulate(args.duration)
     print(f"Simulated throughput: {sim_throughput:.4f} batches/s")
