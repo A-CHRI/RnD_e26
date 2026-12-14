@@ -19,6 +19,6 @@ class TaskScaler(ABC):
         pass
 
     @classmethod
-    def clear_caches() -> None:
+    def clear_caches(cls) -> None:
         AssemblyLineGraph.compute_subset_throughput.cache_clear()
         Machine.expected_processing_time.cache_clear()

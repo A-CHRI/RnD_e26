@@ -69,22 +69,26 @@ def compare_assembly_line_scalers():
         Path("resources/nondeterministic_time/ic2_machines")
     ])
     
-    assembly_line = recipe_graph.get_assembly_line_subgraph(Item.hv_transformer())
+    assembly_line = recipe_graph.get_assembly_line_subgraph(Item.advanced_machine_block())
 
     # Test algorithms
     throughput = 0.11
     scaled_assembly_line_greedy, time_greedy = CustomTaskScaler.time_solution(assembly_line, throughput, Stage2Algorithm.GREEDY)
     print("Greedy: " + str(time_greedy) + " seconds")
-
-    scaled_assembly_line_bnb, time_bnb = CustomTaskScaler.time_solution(assembly_line, throughput, Stage2Algorithm.BNB)
-    print("Branch and Bound: " + str(time_bnb) + " seconds")
+    print(f"Greedy Machine Multiplicities: {[m[2].multiplicity for m in scaled_assembly_line_greedy.recipe_machine_pairs]}")
 
     scaled_assembly_line_combination, time_combination = CustomTaskScaler.time_solution(assembly_line, throughput, Stage2Algorithm.COMBINATION)
     print("Combination: " + str(time_combination) + " seconds")
+    print(f"Combination Machine Multiplicities: {[m[2].multiplicity for m in scaled_assembly_line_combination.recipe_machine_pairs]}")
+    
+    scaled_assembly_line_bnb, time_bnb = CustomTaskScaler.time_solution(assembly_line, throughput, Stage2Algorithm.BNB)
+    print("Branch and Bound: " + str(time_bnb) + " seconds")
+    print(f"Branch and Bound Machine Multiplicities: {[m[2].multiplicity for m in scaled_assembly_line_bnb.recipe_machine_pairs]}")
 
     # scaled_assembly_line_bnb_no_stage_1, time_bnb_no_stage_1 = CustomTaskScaler.time_solution(assembly_line, throughput, Stage2Algorithm.BNB_NO_STAGE_1)
     # print("Branch and Bound (no stage 1): " + str(time_bnb_no_stage_1) + " seconds")
 
     scaled_assembly_line_scipy, time_scipy = ScipyTaskScaler.time_solution(assembly_line, throughput)
     print("Scipy: " + str(time_scipy) + " seconds")
+    print(f"Scipy Machine Multiplicities: {[m[2].multiplicity for m in scaled_assembly_line_scipy.recipe_machine_pairs]}")
     

@@ -19,7 +19,7 @@ class ScipyTaskScaler(TaskScaler):
         cls,
         al: AssemblyLineGraph,
         target_throughput: float,
-        num_scenarios: int = 100,
+        num_scenarios: int = 1000,
     ) -> AssemblyLineGraph:
         """Return a scaled AssemblyLineGraph minimizing total machine cost."""
         if target_throughput <= 0:
