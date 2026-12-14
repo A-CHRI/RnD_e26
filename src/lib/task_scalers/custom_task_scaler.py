@@ -1,6 +1,7 @@
 from lib.modules.assembly_line_graph import AssemblyLineGraph, MachineParameters
 from lib.task_scalers.general_task_scaler import TaskScaler
 import math 
+import time 
 
 from enum import Enum
 
@@ -11,6 +12,15 @@ class Stage2Algorithm(Enum):
     COMBINATION = "combination"
 
 class CustomTaskScaler(TaskScaler):
+    @classmethod
+    def time_solution(cls, al: AssemblyLineGraph, target_throughput: float, algorithm: Stage2Algorithm = Stage2Algorithm.GREEDY):
+        start_time = time.perf_counter_ns()
+        scaled_assembly_line = cls.scale(al, target_throughput, algorithm)
+        end_time = time.perf_counter_ns()
+        cls.clear_caches()
+
+        return scaled_assembly_line, (end_time - start_time) / 1e9 # ns to s
+
     @classmethod
     def scale(cls, al: AssemblyLineGraph, target_throughput: float, algorithm: Stage2Algorithm = Stage2Algorithm.GREEDY) -> AssemblyLineGraph:
         if algorithm == Stage2Algorithm.BNB_NO_STAGE_1:

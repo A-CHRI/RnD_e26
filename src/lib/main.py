@@ -63,6 +63,28 @@ def main():
             )
 
 def compare_assembly_line_scalers():
-    pass    
+    # Load Recipes from buildcraft machines and ic2 machines
+    recipe_graph = RecipeGraph.from_folders([
+        Path("resources/nondeterministic_time/buildcraft_machines/"), 
+        Path("resources/nondeterministic_time/ic2_machines")
+    ])
+    
+    assembly_line = recipe_graph.get_assembly_line_subgraph(Item.hv_transformer())
 
+    # Test algorithms
+    throughput = 0.11
+    scaled_assembly_line_greedy, time_greedy = CustomTaskScaler.time_solution(assembly_line, throughput, Stage2Algorithm.GREEDY)
+    print("Greedy: " + str(time_greedy) + " seconds")
+
+    scaled_assembly_line_bnb, time_bnb = CustomTaskScaler.time_solution(assembly_line, throughput, Stage2Algorithm.BNB)
+    print("Branch and Bound: " + str(time_bnb) + " seconds")
+
+    scaled_assembly_line_combination, time_combination = CustomTaskScaler.time_solution(assembly_line, throughput, Stage2Algorithm.COMBINATION)
+    print("Combination: " + str(time_combination) + " seconds")
+
+    # scaled_assembly_line_bnb_no_stage_1, time_bnb_no_stage_1 = CustomTaskScaler.time_solution(assembly_line, throughput, Stage2Algorithm.BNB_NO_STAGE_1)
+    # print("Branch and Bound (no stage 1): " + str(time_bnb_no_stage_1) + " seconds")
+
+    scaled_assembly_line_scipy, time_scipy = ScipyTaskScaler.time_solution(assembly_line, throughput)
+    print("Scipy: " + str(time_scipy) + " seconds")
     
