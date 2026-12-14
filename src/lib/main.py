@@ -14,8 +14,7 @@ def main():
 
     parser.add_argument(
         "--simulate",
-        type=bool,
-        default=False,
+        action=argparse.BooleanOptionalAction,
         help="Run simulation"
     )
 
@@ -44,11 +43,12 @@ def main():
 
     print("Scaled graph")
 
-    illustrate_assembly_line(scaled_assembly_line)
+    # illustrate_assembly_line(scaled_assembly_line)
 
-    if args.simulation:
+    if args.simulate:
         sim_throughput, sim_states = Simulation(
-            scaled_assembly_line
+            scaled_assembly_line,
+            buffer_capacity=None
         ).simulate(args.duration)
         print(f"Simulated throughput: {sim_throughput:.4f} batches/second")
 
@@ -61,6 +61,12 @@ def main():
                 f"  {index}. {machine.id} x{parameters.multiplicity}: "
                 f"{state.value.upper()}"
             )
+
+        illustrate_assembly_line(
+            scaled_assembly_line,
+            machine_states=sim_states,
+            simulated_throughput=sim_throughput,
+        )
 
 def compare_assembly_line_scalers():
     # Load Recipes from buildcraft machines and ic2 machines

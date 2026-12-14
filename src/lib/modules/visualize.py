@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
+from matplotlib.patches import Patch
 import numpy as np
 
 from lib.modules.assembly_line_graph import AssemblyLineGraph
+from lib.modules.simulation import MachineState
 
 MACHINE_COLORS: dict[str, str] = {
     "macerator": "#7B1FA2",
@@ -21,6 +24,12 @@ MACHINE_COLORS: dict[str, str] = {
     "auto_workbench": "#E65100",
 }
 DEFAULT_COLOR = "#546E7A"
+STATE_COLORS: dict[MachineState, str] = {
+    MachineState.IDLE: "#CFD8DC",
+    MachineState.STARVED: "#FFCA28",
+    MachineState.CONGESTED: "#EF5350",
+    MachineState.WORKING: "#66BB6A",
+}
 
 
 def _tree_layout(adj: np.ndarray) -> dict[int, tuple[float, float]]:
@@ -58,6 +67,8 @@ def illustrate_assembly_line(
     graph: AssemblyLineGraph,
     save_path: Path | str | None = None,
     show: bool = True,
+    machine_states: Sequence[MachineState] | None = None,
+    simulated_throughput: float | None = None,
 ) -> Figure:
     """Render an AssemblyLineGraph as a left-to-right directed tree using matplotlib."""
     adj = graph.adj_matrix
@@ -104,6 +115,11 @@ def illustrate_assembly_line(
     for idx, (recipe, machine, params) in enumerate(graph.recipe_machine_pairs):
         x, y = pos[idx]
         color = MACHINE_COLORS.get(machine.id, DEFAULT_COLOR)
+        fill_color = (
+            STATE_COLORS[machine_states[idx]]
+            if machine_states is not None
+            else "white"
+        )
         outputs = ", \n".join(s.item.id.replace("_", " ") for s in recipe.outputs)
         label = f"{machine.id.replace('_', ' ').title()}\n→ {outputs}\nd = {params.d_coeff:g}\nmultiplicity = {params.multiplicity}"
 
@@ -115,20 +131,28 @@ def illustrate_assembly_line(
             va="center",
             fontsize=8.5,
             color="#212121",
-            bbox=dict(boxstyle="round,pad=0.5", fc="white", ec=color, lw=2.0),
+            bbox=dict(boxstyle="round,pad=0.5", fc=fill_color, ec=color, lw=2.0),
             zorder=3,
         )
 
     root_idx = next((i for i in range(adj.shape[0]) if np.count_nonzero(adj[i, :]) == 0), 0)
     if graph.recipe_machine_pairs:
         target = ", ".join(s.item.id.replace("_", " ").title() for s in graph.recipe_machine_pairs[root_idx][0].outputs)
-        ax.set_title(f"Assembly Line: {target}", fontsize=13, fontweight="bold", pad=12)
+        title = "Simulated Assembly Line" if machine_states is not None else "Assembly Line"
+        ax.set_title(f"{title}: {target}", fontsize=13, fontweight="bold", pad=12)
 
-        throughput = graph.compute_throughput(estimate_saa=False)
+        if simulated_throughput is None:
+            throughput_label = (
+                f"Throughput (theoretical): {graph.compute_throughput(estimate_saa=False):.4f} items/s"
+            )
+        else:
+            throughput_label = (
+                f"Throughput (simulated): {simulated_throughput:.4f} batches/s"
+            )
         ax.text(
             0.99,
             0.98,
-            f"Throughput (theoretical): {throughput:.4f} items/s \nTotal cost: {graph.compute_total_cost():.4f}",
+            f"{throughput_label}\nTotal cost: {graph.compute_total_cost():.4f}",
             transform=ax.transAxes,
             ha="right",
             va="top",
@@ -139,10 +163,30 @@ def illustrate_assembly_line(
             zorder=4,
         )
 
+    if machine_states is not None:
+        legend_handles = [
+            Patch(
+                facecolor=STATE_COLORS[state],
+                edgecolor="#455A64",
+                label=state.value.upper(),
+            )
+            for state in MachineState
+        ]
+        ax.legend(
+            handles=legend_handles,
+            title="Machine state",
+            loc="upper left",
+            bbox_to_anchor=(1.01, 1.0),
+            borderaxespad=0,
+        )
+
     ax.set_xlim(min_x - 0.7, max_x + 0.7)
     ax.set_ylim(min_y - 0.7, max_y + 0.7)
     ax.axis("off")
-    fig.tight_layout()
+    if machine_states is None:
+        fig.tight_layout()
+    else:
+        fig.tight_layout(rect=(0, 0, 0.82, 1))
 
     if save_path is not None:
         fig.savefig(save_path, dpi=150, bbox_inches="tight")
