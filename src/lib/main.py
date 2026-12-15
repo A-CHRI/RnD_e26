@@ -14,6 +14,7 @@ from lib.modules.simulation import MachineState, Simulation
 from lib.modules.visualize import illustrate_assembly_line
 from lib.task_scalers.custom_task_scaler import CustomTaskScaler, Stage2Algorithm
 from lib.task_scalers.scipy_task_scaler import ScipyTaskScaler
+from lib.task_scalers.DE_task_scaler import DETaskScaler
 from resources.config import VARIANCE_SCALE_FACTOR
 
 
@@ -150,6 +151,12 @@ def compare_assembly_line_scalers() -> None:
             assembly_line, target_throughput
         )
     results.append(("SciPy", scaled, elapsed))
+
+    with _spinner("Scaling with Differential Evolution"):
+        scaled, elapsed = DETaskScaler.time_solution(
+            assembly_line, target_throughput
+        )
+    results.append(("DE", scaled, elapsed))
 
     print(f"{'Algorithm':<18} {'Time (s)':>10} {'Cost':>12} {'Throughput':>14}")
     for label, scaled, elapsed in results:
