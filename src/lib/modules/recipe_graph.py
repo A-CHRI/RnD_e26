@@ -30,7 +30,7 @@ class RecipeGraph:
                     # Check if output item, in next input
                     for i_stack in next_recipe.inputs:
                         if output.item == i_stack.item:
-                            self.adj_matrix[i, j] += i_stack.amount
+                            self.adj_matrix[i, j] += i_stack.amount / output.amount
 
 
     @classmethod
