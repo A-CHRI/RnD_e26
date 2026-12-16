@@ -1,11 +1,13 @@
 import argparse
+import multiprocessing
 import sys
 from collections import Counter
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from itertools import cycle
 from pathlib import Path
 from threading import Event, Thread
+from typing import Any
 
 from lib.modules.assembly_line_graph import AssemblyLineGraph
 from lib.modules.item import Item
@@ -46,6 +48,53 @@ def _spinner(label: str) -> Generator[None, None, None]:
         stopped.set()
         thread.join()
         print("\r\033[K", end="", file=sys.stderr, flush=True)
+
+
+def _timeout_worker(conn: Any, fn: Callable[..., Any], args: tuple[Any, ...]) -> None:
+    try:
+        conn.send(("ok", fn(*args)))
+    except BaseException as exc:
+        conn.send(("err", exc))
+    finally:
+        conn.close()
+
+
+def _run_with_timeout(
+    spinner_label: str, timeout: float, fn: Callable[..., Any], *args: Any
+) -> Any | None:
+    """Run ``fn(*args)`` in a forked worker process and terminate it if ``timeout`` elapses."""
+    ctx = multiprocessing.get_context("fork")
+    parent_conn, child_conn = ctx.Pipe(duplex=False)
+    proc = ctx.Process(target=_timeout_worker, args=(child_conn, fn, args))
+    # Fork before starting the spinner thread so the parent is single-threaded at fork time.
+    proc.start()
+    child_conn.close()
+    try:
+        with _spinner(spinner_label):
+            if parent_conn.poll(timeout):
+                try:
+                    status, payload = parent_conn.recv()
+                except EOFError as exc:
+                    raise RuntimeError("Scaler worker exited unexpectedly") from exc
+                proc.join()
+                if status == "ok":
+                    return payload
+                raise payload
+
+        proc.terminate()
+        proc.join(timeout=2.0)
+        if proc.is_alive():
+            proc.kill()
+            proc.join()
+        return None
+    finally:
+        if proc.is_alive():
+            proc.terminate()
+            proc.join(timeout=2.0)
+            if proc.is_alive():
+                proc.kill()
+                proc.join()
+        parent_conn.close()
 
 
 def main() -> None:
@@ -116,55 +165,83 @@ def main() -> None:
 def compare_assembly_line_scalers() -> None:
     parser = argparse.ArgumentParser(description="Compare assembly-line scaling algorithms")
     parser.add_argument("--target-throughput", type=float, default=0.11)
-    parser.add_argument("--target-item", default="advanced_machine_block")
+    parser.add_argument("--target-item", default="all") # write a specific you want to compare only on that one
     parser.add_argument(
         "--variance-scale-factor",
         type=float,
         default=VARIANCE_SCALE_FACTOR,
     )
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=60.0,
+        help="Per-algorithm timeout in seconds (Default: 60)",
+    )
     args = parser.parse_args()
+
+    target_items = ["coal_dust", "stone_dust", "gold_dust", "copper_cable", "bronze_item_casing", "advanced_machine_block", "low_voltage_solar_array", "hv_transformer"]
+    selected_items = target_items if args.target_item == "all" else [args.target_item]
 
     with _spinner("Loading recipes"):
         recipe_graph = RecipeGraph.from_folders(
             list(DEFAULT_RECIPE_FOLDERS),
             variance_scale_factor=args.variance_scale_factor,
         )
-        assembly_line = recipe_graph.get_assembly_line_subgraph(
-            Item(args.target_item)
-        )
+        assembly_lines = [
+            recipe_graph.get_assembly_line_subgraph(Item(item))
+            for item in selected_items
+        ]
     target_throughput = args.target_throughput
 
-    results: list[tuple[str, AssemblyLineGraph, float]] = []
-    for label, algorithm in (
-        ("Greedy", Stage2Algorithm.GREEDY),
-        ("Combination", Stage2Algorithm.COMBINATION),
-        ("Branch and bound", Stage2Algorithm.BNB),
-    ):
-        with _spinner(f"Scaling with {label}"):
-            scaled, elapsed = CustomTaskScaler.time_solution(
-                assembly_line, target_throughput, algorithm
+    for assembly_line, target_item in zip(assembly_lines, selected_items):
+        results: list[tuple[str, AssemblyLineGraph | None, float | None]] = []
+        for label, algorithm in (
+            ("Greedy", Stage2Algorithm.GREEDY),
+            ("Combination", Stage2Algorithm.COMBINATION),
+            ("Branch and bound", Stage2Algorithm.BNB),
+        ):
+            outcome = _run_with_timeout(
+                f"Scaling with {label}",
+                args.timeout,
+                CustomTaskScaler.time_solution,
+                assembly_line,
+                target_throughput,
+                algorithm,
             )
-        results.append((label, scaled, elapsed))
+            if outcome is None:
+                results.append((label, None, None))
+            else:
+                scaled, elapsed = outcome
+                results.append((label, scaled, elapsed))
 
-    with _spinner("Scaling with SciPy"):
-        scaled, elapsed = ScipyTaskScaler.time_solution(
-            assembly_line, target_throughput
-        )
-    results.append(("SciPy", scaled, elapsed))
+        for label, spinner_label, fn in (
+            ("SciPy", "Scaling with SciPy", ScipyTaskScaler.time_solution),
+            ("DE", "Scaling with Differential Evolution", DETaskScaler.time_solution),
+        ):
+            outcome = _run_with_timeout(
+                spinner_label,
+                args.timeout,
+                fn,
+                assembly_line,
+                target_throughput,
+            )
+            if outcome is None:
+                results.append((label, None, None))
+            else:
+                scaled, elapsed = outcome
+                results.append((label, scaled, elapsed))
 
-    with _spinner("Scaling with Differential Evolution"):
-        scaled, elapsed = DETaskScaler.time_solution(
-            assembly_line, target_throughput
-        )
-    results.append(("DE", scaled, elapsed))
-
-    print(f"{'Algorithm':<18} {'Time (s)':>10} {'Cost':>12} {'Throughput':>14}")
-    for label, scaled, elapsed in results:
-        print(
-            f"{label:<18} {elapsed:>10.3f} "
-            f"{scaled.compute_total_cost():>12.2f} "
-            f"{scaled.compute_throughput():>14.4f}"
-        )
+        print(f"\nItem: {target_item}")
+        print(f"{'Algorithm':<18} {'Time (s)':>10} {'Cost':>12} {'Throughput':>14}")
+        for label, scaled, elapsed in results:
+            if scaled is None or elapsed is None:
+                print(f"{label:<18} {'TIMEOUT':>10} {'-':>12} {'-':>14}")
+            else:
+                print(
+                    f"{label:<18} {elapsed:>10.3f} "
+                    f"{scaled.compute_total_cost():>12.2f} "
+                    f"{scaled.compute_throughput():>14.4f}"
+                )
 
 
 if __name__ == "__main__":
