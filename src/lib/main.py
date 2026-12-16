@@ -37,6 +37,7 @@ TARGET_ITEMS = (
     "advanced_alloy",
     "advanced_machine_block",
 )
+FINAL_THROUGHPUT_INTERVALS = 100_001
 
 
 @contextmanager
@@ -142,7 +143,12 @@ def _benchmark_scaler(
         scaled, elapsed = outcome
         times.append(elapsed)
         costs.append(scaled.compute_total_cost())
-        throughputs.append(scaled.compute_throughput())
+        throughputs.append(
+            scaled.compute_throughput(
+                num_intervals=FINAL_THROUGHPUT_INTERVALS,
+                estimate_saa=False,
+            )
+        )
     return BenchmarkResult(
         label=label,
         timed_out=False,

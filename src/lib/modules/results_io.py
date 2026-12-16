@@ -96,6 +96,27 @@ def write_typst_results(
 
     for idx, (item_id, num_stages) in enumerate(item_specs):
         item_results = all_results.get(item_id, {})
+        valid_entries = [
+            (algo, item_results[algo])
+            for algo in ALGORITHM_ORDER
+            if algo in item_results
+            and not item_results[algo].timed_out
+            and item_results[algo].mean_time is not None
+            and item_results[algo].mean_cost is not None
+            and item_results[algo].mean_throughput is not None
+        ]
+        min_cost = min(
+            (res.mean_cost for _, res in valid_entries if res.mean_cost is not None),
+            default=None,
+        )
+        min_time = min(
+            (res.mean_time for _, res in valid_entries if res.mean_time is not None),
+            default=None,
+        )
+
+        min_cost_str = f"{min_cost:.2f}" if min_cost is not None else None
+        min_time_str = f"{min_time:.3f}" if min_time is not None else None
+
         cost_cells: list[str] = []
         throughput_cells: list[str] = []
         time_cells: list[str] = []
@@ -117,9 +138,13 @@ def write_typst_results(
                     throughput_cells.append("[-]")
                     time_cells.append("[TIMEOUT]")
                 else:
-                    cost_cells.append(f"[{res.mean_cost:.2f}]")
+                    cost_str = f"{res.mean_cost:.2f}"
+                    time_str = f"{res.mean_time:.3f}"
+                    is_min_cost = min_cost_str is not None and cost_str == min_cost_str
+                    is_min_time = min_time_str is not None and time_str == min_time_str
+                    cost_cells.append(f"[*{cost_str}*]" if is_min_cost else f"[{cost_str}]")
                     throughput_cells.append(f"[{res.mean_throughput:.4f}]")
-                    time_cells.append(f"[{res.mean_time:.3f}]")
+                    time_cells.append(f"[*{time_str}*]" if is_min_time else f"[{time_str}]")
 
         display_name = format_item_name(item_id)
         lines.extend([
