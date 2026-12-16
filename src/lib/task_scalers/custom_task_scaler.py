@@ -13,22 +13,38 @@ class Stage2Algorithm(Enum):
 
 class CustomTaskScaler(TaskScaler):
     @classmethod
-    def time_solution(cls, al: AssemblyLineGraph, target_throughput: float, algorithm: Stage2Algorithm = Stage2Algorithm.GREEDY):
+    def time_solution(
+        cls,
+        al: AssemblyLineGraph,
+        target_throughput: float,
+        algorithm: Stage2Algorithm = Stage2Algorithm.GREEDY,
+        estimate_saa: bool = False,
+    ):
         start_time = time.perf_counter_ns()
-        scaled_assembly_line = cls.scale(al, target_throughput, algorithm)
+        scaled_assembly_line = cls.scale(
+            al, target_throughput, algorithm, estimate_saa=estimate_saa
+        )
         end_time = time.perf_counter_ns()
         cls.clear_caches()
 
         return scaled_assembly_line, (end_time - start_time) / 1e9 # ns to s
 
     @classmethod
-    def scale(cls, al: AssemblyLineGraph, target_throughput: float, algorithm: Stage2Algorithm = Stage2Algorithm.GREEDY) -> AssemblyLineGraph:
+    def scale(
+        cls,
+        al: AssemblyLineGraph,
+        target_throughput: float,
+        algorithm: Stage2Algorithm = Stage2Algorithm.GREEDY,
+        estimate_saa: bool = False,
+    ) -> AssemblyLineGraph:
         if algorithm == Stage2Algorithm.BNB_NO_STAGE_1:
             x = [1] * len(al.recipe_machine_pairs)
-            x = cls._stage_2_bnb(x, al, target_throughput)
+            x = cls._stage_2_bnb(x, al, target_throughput, estimate_saa=estimate_saa)
         else:
-            x_initial_guess = cls._stage_1(al, target_throughput)
-            x = cls._stage_2(x_initial_guess, al, target_throughput, algorithm)
+            x_initial_guess = cls._stage_1(al, target_throughput, estimate_saa=estimate_saa)
+            x = cls._stage_2(
+                x_initial_guess, al, target_throughput, algorithm, estimate_saa=estimate_saa
+            )
 
         # Create new assembly line using the found x
         new_al = AssemblyLineGraph(al.adj_matrix, [(r, m, MachineParameters(d_coeff=m_info.d_coeff, multiplicity=x_i)) for (r, m, m_info), x_i in zip(al.recipe_machine_pairs, x)])
@@ -36,30 +52,45 @@ class CustomTaskScaler(TaskScaler):
             
 
     @classmethod
-    def _stage_1(cls, al: AssemblyLineGraph, target_throughput: float) -> list[int]:
+    def _stage_1(
+        cls, al: AssemblyLineGraph, target_throughput: float, estimate_saa: bool = False
+    ) -> list[int]:
         x: list[int] = []
         for i, (recipe, machine, machineInformation) in enumerate(al.recipe_machine_pairs):
-            Et_i = machine.expected_processing_time()
+            Et_i = machine.expected_processing_time(estimate_saa=estimate_saa)
             d_i = machineInformation.d_coeff
             x.append(math.ceil(d_i * Et_i * target_throughput))
         return x
 
     @classmethod
-    def _stage_2(cls, x: list[int], al: AssemblyLineGraph, target_throughput: float, algorithm: Stage2Algorithm = Stage2Algorithm.GREEDY) -> list[int]:
+    def _stage_2(
+        cls,
+        x: list[int],
+        al: AssemblyLineGraph,
+        target_throughput: float,
+        algorithm: Stage2Algorithm = Stage2Algorithm.GREEDY,
+        estimate_saa: bool = False,
+    ) -> list[int]:
         if algorithm == Stage2Algorithm.GREEDY:
-            return cls._stage_2_greedy(x, al, target_throughput)
+            return cls._stage_2_greedy(x, al, target_throughput, estimate_saa=estimate_saa)
         elif algorithm == Stage2Algorithm.BNB:
-            return cls._stage_2_bnb(x, al, target_throughput)
+            return cls._stage_2_bnb(x, al, target_throughput, estimate_saa=estimate_saa)
         elif algorithm == Stage2Algorithm.COMBINATION:
-            x_heuristic = cls._stage_2_greedy(x, al, target_throughput)
-            return cls._stage_2_bnb(x, al, target_throughput, x_heuristic)
+            x_heuristic = cls._stage_2_greedy(x, al, target_throughput, estimate_saa=estimate_saa)
+            return cls._stage_2_bnb(x, al, target_throughput, x_heuristic, estimate_saa=estimate_saa)
         else:
             raise ValueError("Invalid stage 2 algorithm provided.")
         
 
     @classmethod
-    def _stage_2_greedy(cls, x: list[int], al: AssemblyLineGraph, target_throughput: float) -> list[int]:
-        current_throughput = al.compute_throughput(tuple(x))
+    def _stage_2_greedy(
+        cls,
+        x: list[int],
+        al: AssemblyLineGraph,
+        target_throughput: float,
+        estimate_saa: bool = False,
+    ) -> list[int]:
+        current_throughput = al.compute_throughput(tuple(x), estimate_saa=estimate_saa)
         x_opt = x.copy()
 
         while current_throughput < target_throughput:
@@ -68,18 +99,25 @@ class CustomTaskScaler(TaskScaler):
                 x_copy = x_opt.copy()
                 x_copy[i] += 1
                 _, machine, _ = al.recipe_machine_pairs[i]
-                weighted_gains.append((al.compute_throughput(tuple(x_copy)) - current_throughput) / machine.cost)
+                weighted_gains.append((al.compute_throughput(tuple(x_copy), estimate_saa=estimate_saa) - current_throughput) / machine.cost)
 
             # Pick machine giving most gain and add to x
             max_gain_index = weighted_gains.index(max(weighted_gains))
             x_opt[max_gain_index] += 1
 
-            current_throughput = al.compute_throughput(tuple(x_opt))
+            current_throughput = al.compute_throughput(tuple(x_opt), estimate_saa=estimate_saa)
 
         return x_opt
 
     @classmethod
-    def _stage_2_bnb(cls, x: list[int], al: AssemblyLineGraph, target_throughput: float, x_heuristic: list[int] | None = None) -> list[int]:
+    def _stage_2_bnb(
+        cls,
+        x: list[int],
+        al: AssemblyLineGraph,
+        target_throughput: float,
+        x_heuristic: list[int] | None = None,
+        estimate_saa: bool = False,
+    ) -> list[int]:
         # Model partial solutions as (k, x_low), where k is the number of locked multiplicities: [1 1 2 3 | 1 2 3], k = 4
         # Explore states by creating 2 branches: 
         # 1. incrementing multiplicity indexed k
@@ -87,7 +125,7 @@ class CustomTaskScaler(TaskScaler):
 
         order = tuple(sorted(
             range(len(x)),
-            key=lambda j: al.recipe_machine_pairs[j][2].d_coeff * al.recipe_machine_pairs[j][1].expected_processing_time() / x[j],
+            key=lambda j: al.recipe_machine_pairs[j][2].d_coeff * al.recipe_machine_pairs[j][1].expected_processing_time(estimate_saa=estimate_saa) / x[j],
             reverse=True,
         ))
         state_queue: list[(int, list[int], float)] = [(0, x, al.compute_total_cost(x))]
@@ -106,11 +144,11 @@ class CustomTaskScaler(TaskScaler):
                 break
             
             # If any of the frozen tasks' effective throughput is not above target_throughput, it will never result in a feasible solution
-            if al.compute_subset_throughput(order[:k], tuple(x_low[j] for j in order[:k])) < target_throughput:
+            if al.compute_subset_throughput(order[:k], tuple(x_low[j] for j in order[:k]), estimate_saa=estimate_saa) < target_throughput:
                 continue
 
             # Check if the current partial / frozen solution satisfies the target_throughput
-            if al.compute_throughput(tuple(x_low)) >= target_throughput:
+            if al.compute_throughput(tuple(x_low), estimate_saa=estimate_saa) >= target_throughput:
                 best_cost = al.compute_total_cost(tuple(x_low))
                 best_x = x_low.copy()
                 break

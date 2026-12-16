@@ -1,5 +1,6 @@
 import argparse
 import multiprocessing
+import random
 import sys
 from collections import Counter
 from collections.abc import Callable, Generator
@@ -9,9 +10,12 @@ from pathlib import Path
 from threading import Event, Thread
 from typing import Any
 
+import numpy as np
+
 from lib.modules.assembly_line_graph import AssemblyLineGraph
 from lib.modules.item import Item
 from lib.modules.recipe_graph import RecipeGraph
+from lib.modules.results_io import BenchmarkResult, save_comparison_results
 from lib.modules.simulation import MachineState, Simulation
 from lib.modules.visualize import illustrate_assembly_line
 from lib.task_scalers.custom_task_scaler import CustomTaskScaler, Stage2Algorithm
@@ -52,6 +56,9 @@ def _spinner(label: str) -> Generator[None, None, None]:
 
 def _timeout_worker(conn: Any, fn: Callable[..., Any], args: tuple[Any, ...]) -> None:
     try:
+        # Fork inherits the parent's RNG state; re-seed so each worker draws fresh samples.
+        random.seed()
+        np.random.seed()
         conn.send(("ok", fn(*args)))
     except BaseException as exc:
         conn.send(("err", exc))
@@ -97,9 +104,51 @@ def _run_with_timeout(
         parent_conn.close()
 
 
+def _benchmark_scaler(
+    label: str,
+    spinner_base: str,
+    tries: int,
+    timeout: float,
+    fn: Callable[..., Any],
+    *args: Any,
+) -> BenchmarkResult:
+    """Run ``fn(*args)`` up to ``tries`` times and aggregate per-try measurements."""
+    times: list[float] = []
+    costs: list[float] = []
+    throughputs: list[float] = []
+    for attempt in range(1, tries + 1):
+        spinner_label = f"{spinner_base} ({attempt}/{tries})" if tries > 1 else spinner_base
+        outcome = _run_with_timeout(spinner_label, timeout, fn, *args)
+        if outcome is None:
+            return BenchmarkResult(
+                label=label,
+                timed_out=True,
+                mean_time=None,
+                mean_cost=None,
+                mean_throughput=None,
+                times=times,
+                costs=costs,
+                throughputs=throughputs,
+            )
+        scaled, elapsed = outcome
+        times.append(elapsed)
+        costs.append(scaled.compute_total_cost())
+        throughputs.append(scaled.compute_throughput())
+    return BenchmarkResult(
+        label=label,
+        timed_out=False,
+        mean_time=sum(times) / tries,
+        mean_cost=sum(costs) / tries,
+        mean_throughput=sum(throughputs) / tries,
+        times=times,
+        costs=costs,
+        throughputs=throughputs,
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Scale and simulate an assembly line")
-    parser.add_argument("--target-throughput", type=float, default=0.11)
+    parser.add_argument("--target-throughput", type=float, default=0.25)
     parser.add_argument("--target-item", default="advanced_machine_block")
     parser.add_argument("--buffer-capacity", type=int, default=None)
     parser.add_argument(
@@ -164,7 +213,7 @@ def main() -> None:
 
 def compare_assembly_line_scalers() -> None:
     parser = argparse.ArgumentParser(description="Compare assembly-line scaling algorithms")
-    parser.add_argument("--target-throughput", type=float, default=0.11)
+    parser.add_argument("--target-throughput", type=float, default=0.25)
     parser.add_argument("--target-item", default="all") # write a specific you want to compare only on that one
     parser.add_argument(
         "--variance-scale-factor",
@@ -177,9 +226,35 @@ def compare_assembly_line_scalers() -> None:
         default=60.0,
         help="Per-algorithm timeout in seconds (Default: 60)",
     )
+    parser.add_argument(
+        "-n",
+        "--tries",
+        type=int,
+        default=1,
+        help="Number of tries to average results over (Default: 1)",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("comparison_results.txt"),
+        help="Path to save the Typst results table (Default: comparison_results.txt)",
+    )
+    parser.add_argument(
+        "--json-output",
+        type=Path,
+        default=None,
+        help="Path to save JSON results for plotting (Default: <output stem>.json)",
+    )
     args = parser.parse_args()
+    if args.tries < 1:
+        parser.error("--tries must be at least 1")
+    json_output = (
+        args.json_output
+        if args.json_output is not None
+        else args.output.with_suffix(".json")
+    )
 
-    target_items = ["coal_dust", "stone_dust", "gold_dust", "copper_cable", "bronze_item_casing", "advanced_machine_block", "low_voltage_solar_array", "hv_transformer"]
+    target_items = ["coal_dust", "stone_dust", "gold_dust", "copper_cable", "bronze_item_casing", "advanced_alloy", "advanced_machine_block"]
     selected_items = target_items if args.target_item == "all" else [args.target_item]
 
     with _spinner("Loading recipes"):
@@ -192,56 +267,78 @@ def compare_assembly_line_scalers() -> None:
             for item in selected_items
         ]
     target_throughput = args.target_throughput
+    item_specs = [
+        (item, len(al.recipe_machine_pairs))
+        for item, al in zip(selected_items, assembly_lines)
+    ]
+    all_results: dict[str, dict[str, BenchmarkResult]] = {
+        item: {} for item in selected_items
+    }
+    save_comparison_results(
+        args.output,
+        json_output,
+        item_specs,
+        all_results,
+        target_throughput=target_throughput,
+        variance_scale_factor=args.variance_scale_factor,
+        tries=args.tries,
+        timeout=args.timeout,
+    )
 
     for assembly_line, target_item in zip(assembly_lines, selected_items):
-        results: list[tuple[str, AssemblyLineGraph | None, float | None]] = []
-        for label, algorithm in (
-            ("Greedy", Stage2Algorithm.GREEDY),
-            ("Combination", Stage2Algorithm.COMBINATION),
-            ("Branch and bound", Stage2Algorithm.BNB),
-        ):
-            outcome = _run_with_timeout(
-                f"Scaling with {label}",
-                args.timeout,
-                CustomTaskScaler.time_solution,
-                assembly_line,
-                target_throughput,
-                algorithm,
-            )
-            if outcome is None:
-                results.append((label, None, None))
-            else:
-                scaled, elapsed = outcome
-                results.append((label, scaled, elapsed))
+        results: list[BenchmarkResult] = []
+        scaler_runs: tuple[tuple[str, str, Callable[..., Any], tuple[Any, ...]], ...] = (
+            ("Greedy", "Scaling with Greedy", CustomTaskScaler.time_solution, (assembly_line, target_throughput, Stage2Algorithm.GREEDY, False)),
+            ("Combination", "Scaling with Combination", CustomTaskScaler.time_solution, (assembly_line, target_throughput, Stage2Algorithm.COMBINATION, False)),
+            ("Branch and bound", "Scaling with Branch and bound", CustomTaskScaler.time_solution, (assembly_line, target_throughput, Stage2Algorithm.BNB, False)),
+            ("Greedy (SAA)", "Scaling with Greedy (SAA)", CustomTaskScaler.time_solution, (assembly_line, target_throughput, Stage2Algorithm.GREEDY, True)),
+            ("Combination (SAA)", "Scaling with Combination (SAA)", CustomTaskScaler.time_solution, (assembly_line, target_throughput, Stage2Algorithm.COMBINATION, True)),
+            ("Branch and bound (SAA)", "Scaling with Branch and bound (SAA)", CustomTaskScaler.time_solution, (assembly_line, target_throughput, Stage2Algorithm.BNB, True)),
+            ("SciPy", "Scaling with SciPy", ScipyTaskScaler.time_solution, (assembly_line, target_throughput)),
+            ("DE", "Scaling with Differential Evolution", DETaskScaler.time_solution, (assembly_line, target_throughput)),
+        )
 
-        for label, spinner_label, fn in (
-            ("SciPy", "Scaling with SciPy", ScipyTaskScaler.time_solution),
-            ("DE", "Scaling with Differential Evolution", DETaskScaler.time_solution),
-        ):
-            outcome = _run_with_timeout(
-                spinner_label,
+        for label, spinner_base, fn, fn_args in scaler_runs:
+            result = _benchmark_scaler(
+                label,
+                spinner_base,
+                args.tries,
                 args.timeout,
                 fn,
-                assembly_line,
-                target_throughput,
+                *fn_args,
             )
-            if outcome is None:
-                results.append((label, None, None))
-            else:
-                scaled, elapsed = outcome
-                results.append((label, scaled, elapsed))
+            results.append(result)
+            all_results[target_item][label] = result
+            save_comparison_results(
+                args.output,
+                json_output,
+                item_specs,
+                all_results,
+                target_throughput=target_throughput,
+                variance_scale_factor=args.variance_scale_factor,
+                tries=args.tries,
+                timeout=args.timeout,
+            )
 
-        print(f"\nItem: {target_item}")
-        print(f"{'Algorithm':<18} {'Time (s)':>10} {'Cost':>12} {'Throughput':>14}")
-        for label, scaled, elapsed in results:
-            if scaled is None or elapsed is None:
-                print(f"{label:<18} {'TIMEOUT':>10} {'-':>12} {'-':>14}")
+        header_suffix = f" (mean over {args.tries} tries)" if args.tries > 1 else ""
+        print(f"\nItem: {target_item}{header_suffix}")
+        print(f"{'Algorithm':<24} {'Time (s)':>10} {'Cost':>12} {'Throughput':>14}")
+        for res in results:
+            if (
+                res.timed_out
+                or res.mean_time is None
+                or res.mean_cost is None
+                or res.mean_throughput is None
+            ):
+                print(f"{res.label:<24} {'TIMEOUT':>10} {'-':>12} {'-':>14}")
             else:
                 print(
-                    f"{label:<18} {elapsed:>10.3f} "
-                    f"{scaled.compute_total_cost():>12.2f} "
-                    f"{scaled.compute_throughput():>14.4f}"
+                    f"{res.label:<24} {res.mean_time:>10.3f} "
+                    f"{res.mean_cost:>12.2f} "
+                    f"{res.mean_throughput:>14.4f}"
                 )
+
+    print(f"\nSaved results table to {args.output} and JSON data to {json_output}")
 
 
 if __name__ == "__main__":
