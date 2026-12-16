@@ -38,9 +38,9 @@ class ScipyTaskScaler(TaskScaler):
         t_maxs = t_samples.max(axis=1) # Determine max_i t_i
 
         # Determine lower- and upper bound from worst-case feasible cost slack
-        lower = np.ceil(d_coeffs * t_means * target_throughput) # lower bound = ceil[d_i * E[t_i] * T_target]
-        x_feasible = np.maximum(lower, np.ceil(d_coeffs * t_maxs * target_throughput)) # x_feasible = max[lower, ceil[d_i * max_i t_i * T_target]]
-        delta_cost = float(np.dot(costs, x_feasible - lower)) # cost slack = sum[c_i * (x_feasible_i - lower_i)]
+        lower = np.ceil(d_coeffs * t_means * target_throughput) # lower bound = ceil[d_i * E[t_i] * T_target] THIS IS ESSENTIAL, THE UPPER IS AN OPTIMIZATION
+        x_feasible = np.ceil(d_coeffs * t_maxs * target_throughput) # x_feasible = ceil[d_i * max_i t_i * T_target]]
+        delta_cost = float(costs.T @ (x_feasible - lower)) # cost slack = sum[c_i * (x_feasible_i - lower_i)]
         upper = lower + np.floor(delta_cost / costs) # upper bound = lower + floor[cost_slack / cost_i]
 
         # Decision vector: [x_0..x_{n-1}, y_0..y_{n-1}, C_0..C_{S-1}]
