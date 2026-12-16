@@ -28,6 +28,15 @@ DEFAULT_RECIPE_FOLDERS = (
     Path("resources/nondeterministic_time/buildcraft_machines/"),
     Path("resources/nondeterministic_time/ic2_machines/"),
 )
+TARGET_ITEMS = (
+    "coal_dust",
+    "stone_dust",
+    "gold_dust",
+    "copper_cable",
+    "bronze_item_casing",
+    "advanced_alloy",
+    "advanced_machine_block",
+)
 
 
 @contextmanager
@@ -149,7 +158,11 @@ def _benchmark_scaler(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Scale and simulate an assembly line")
     parser.add_argument("--target-throughput", type=float, default=0.25)
-    parser.add_argument("--target-item", default="advanced_machine_block")
+    parser.add_argument(
+        "--target-item",
+        default="all",
+        help="Target item to scale, or 'all' to process every supported item",
+    )
     parser.add_argument("--buffer-capacity", type=int, default=None)
     parser.add_argument(
         "--variance-scale-factor",
@@ -166,49 +179,107 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=None)
     args = parser.parse_args()
 
+    selected_items = TARGET_ITEMS if args.target_item == "all" else (args.target_item,)
+
     with _spinner("Loading recipes"):
         recipe_graph = RecipeGraph.from_folders(
             list(DEFAULT_RECIPE_FOLDERS),
             variance_scale_factor=args.variance_scale_factor,
         )
-        assembly_line = recipe_graph.get_assembly_line_subgraph(
-            Item(args.target_item)
+        assembly_lines = [
+            recipe_graph.get_assembly_line_subgraph(Item(item))
+            for item in selected_items
+        ]
+
+    for target_item, assembly_line in zip(selected_items, assembly_lines):
+        with _spinner(f"Scaling {target_item} with {args.stage_2_algorithm}"):
+            scaled_assembly_line = CustomTaskScaler.scale(
+                assembly_line,
+                args.target_throughput,
+                Stage2Algorithm(args.stage_2_algorithm),
+            )
+        pred_throughput = scaled_assembly_line.compute_throughput(case=1, estimate_saa=True)
+        print(f"Assembly line: {target_item}")
+        print(f"Target throughput: {args.target_throughput:.4f} batches/s")
+        print(f"Predicted throughput: {pred_throughput:.4f} batches/s")
+
+        if not args.simulate:
+            continue
+
+        with _spinner(f"Simulating {target_item} for {args.duration:g}s"):
+            sim_throughput, sim_states = Simulation(
+                scaled_assembly_line,
+                buffer_capacity=args.buffer_capacity, # None = infinite buffer
+                seed=args.seed,
+            ).simulate(args.duration)
+        print(f"Simulated throughput: {sim_throughput:.4f} batches/s")
+
+        state_counts = Counter(sim_states)
+        state_summary = ", ".join(
+            f"{state_counts[state]} {state.value}"
+            for state in MachineState
+            if state_counts[state]
         )
-    with _spinner(f"Scaling with {args.stage_2_algorithm}"):
-        scaled_assembly_line = CustomTaskScaler.scale(
-            assembly_line,
-            args.target_throughput,
-            Stage2Algorithm(args.stage_2_algorithm),
+        print(f"Final stage states: {state_summary}")
+
+        # illustrate_assembly_line(
+        #     scaled_assembly_line,
+        #     machine_states=sim_states,
+        #     simulated_throughput=sim_throughput,
+        # )
+
+
+def run_throughput_comparison() -> None:
+    parser = argparse.ArgumentParser(
+        description="Compare expected and simulated assembly-line throughput"
+    )
+    parser.add_argument("--target-throughput", type=float, default=0.25)
+    parser.add_argument(
+        "--target-item",
+        default="all",
+        help="Target item to scale, or 'all' to process every supported item",
+    )
+    parser.add_argument("--case", type=int, default=1)
+    parser.add_argument("--duration", type=float, default=10_000)
+    parser.add_argument("--seed", type=int, default=None)
+    args = parser.parse_args()
+
+    selected_items = TARGET_ITEMS if args.target_item == "all" else (args.target_item,)
+
+    buffer_capacity = 0 if args.case == 3 else None
+    variance_scale_factor = 0 if args.case == 1 else 10
+
+    print(f"Running case {args.case} | Buffer capacity: {buffer_capacity} | Variance scale factor: {variance_scale_factor}")
+
+    with _spinner("Loading recipes"):
+        recipe_graph = RecipeGraph.from_folders(
+            list(DEFAULT_RECIPE_FOLDERS),
+            variance_scale_factor=variance_scale_factor,
         )
-    pred_throughput = scaled_assembly_line.compute_throughput()
-    print(f"Assembly line: {args.target_item}")
-    print(f"Target throughput: {args.target_throughput:.4f} batches/s")
-    print(f"Predicted throughput: {pred_throughput:.4f} batches/s")
+        assembly_lines = [
+            recipe_graph.get_assembly_line_subgraph(Item(item))
+            for item in selected_items
+        ]
 
-    if not args.simulate:
-        return
+    for target_item, assembly_line in zip(selected_items, assembly_lines):
+        with _spinner(f"Scaling {target_item}"):
+            scaled_assembly_line = ScipyTaskScaler.scale(
+                assembly_line,
+                args.target_throughput,
+            )
+        expected_throughput = scaled_assembly_line.compute_throughput(estimate_saa=True, case=args.case)
 
-    with _spinner(f"Simulating for {args.duration:g}s"):
-        sim_throughput, sim_states = Simulation(
-            scaled_assembly_line,
-            buffer_capacity=args.buffer_capacity, # None = infinite buffer
-            seed=args.seed,
-        ).simulate(args.duration)
-    print(f"Simulated throughput: {sim_throughput:.4f} batches/s")
+        with _spinner(f"Simulating {target_item} for {args.duration:g}s"):
+            simulated_throughput, _ = Simulation(
+                scaled_assembly_line,
+                buffer_capacity=buffer_capacity,
+                seed=args.seed,
+            ).simulate(args.duration)
 
-    state_counts = Counter(sim_states)
-    state_summary = ", ".join(
-        f"{state_counts[state]} {state.value}"
-        for state in MachineState
-        if state_counts[state]
-    )
-    print(f"Final stage states: {state_summary}")
-
-    illustrate_assembly_line(
-        scaled_assembly_line,
-        machine_states=sim_states,
-        simulated_throughput=sim_throughput,
-    )
+        print("-" * 50)
+        print(f"Assembly line: {target_item}")
+        print(f"Expected throughput: {expected_throughput:.4f} batches/s")
+        print(f"Simulated throughput: {simulated_throughput:.4f} batches/s")
 
 
 def compare_assembly_line_scalers() -> None:
@@ -254,8 +325,7 @@ def compare_assembly_line_scalers() -> None:
         else args.output.with_suffix(".json")
     )
 
-    target_items = ["coal_dust", "stone_dust", "gold_dust", "copper_cable", "bronze_item_casing", "advanced_alloy", "advanced_machine_block"]
-    selected_items = target_items if args.target_item == "all" else [args.target_item]
+    selected_items = TARGET_ITEMS if args.target_item == "all" else (args.target_item,)
 
     with _spinner("Loading recipes"):
         recipe_graph = RecipeGraph.from_folders(

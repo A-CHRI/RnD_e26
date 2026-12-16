@@ -29,6 +29,7 @@ class AssemblyLineGraph:
         num_intervals: int = 1000,
         estimate_saa: bool = False,
         num_samples: int = 1000,
+        case: int = 3,
     ) -> float:
         machine_counts = (
             tuple(x_overwrite)
@@ -41,6 +42,7 @@ class AssemblyLineGraph:
             num_intervals=num_intervals,
             estimate_saa=estimate_saa,
             num_samples=num_samples,
+            case=case
         )
 
     @lru_cache(maxsize=None)
@@ -51,6 +53,7 @@ class AssemblyLineGraph:
         num_intervals: int = 1000,
         estimate_saa: bool = False,
         num_samples: int = 1000,
+        case: int = 3,
     ) -> float:
         if not indices:
             return float("inf")
@@ -65,7 +68,12 @@ class AssemblyLineGraph:
                 (params.d_coeff * machine.get_processing_time_instances(num_samples)) / count
                 for (_, machine, params), count in selected
             ]
-            return 1.0 / float(np.mean(np.max(task_time_instances, axis=0)))
+            if case == 1:
+                return 1.0 / float(np.max(task_time_instances))
+            elif case == 2:
+                return 1.0 / float(np.max(np.mean(task_time_instances, axis=1)))
+            else:
+                return 1.0 / float(np.mean(np.max(task_time_instances, axis=0)))
 
         if len(selected) == 1:
             (_, machine, params), count = selected[0]

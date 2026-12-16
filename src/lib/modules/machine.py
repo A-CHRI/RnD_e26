@@ -5,6 +5,8 @@ class Machine:
     def __init__(self, id: str, cost: float, processing_time_mean: float, processing_time_variance: float):
         self.id: str = id
         self.cost: float = cost
+        self.processing_time_mean: float = processing_time_mean
+        self.processing_time_variance: float = processing_time_variance
 
         # Gamma distribution parameters
         # Derived from formulas on https://en.wikipedia.org/wiki/Gamma_distribution
@@ -25,5 +27,7 @@ class Machine:
         return self.alpha / self.beta
 
     def get_processing_time_instances(self, n: int = 1):
+        if self.processing_time_variance == 0:
+            return np.full(n, self.processing_time_mean)
         samples = np.random.gamma(self.alpha, 1 / self.beta, n) # expects theta, not beta
         return samples

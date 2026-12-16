@@ -216,9 +216,12 @@ class Simulation:
                 # Simulate the recipe's real processing time. The upstream
                 # recipe counts needed per final product are represented by
                 # the actual ingredient quantities moving through the buffers.
-                processing_time = float(
-                    self.rng.gamma(machine_type.alpha, 1.0 / machine_type.beta)
-                )
+                if machine_type.processing_time_variance == 0:
+                    processing_time = machine_type.processing_time_mean
+                else:
+                    processing_time = float(
+                        self.rng.gamma(machine_type.alpha, 1.0 / machine_type.beta)
+                    )
                 yield env.timeout(processing_time)
 
                 if stage_index == 0:
