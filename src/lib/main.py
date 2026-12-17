@@ -146,7 +146,7 @@ def _benchmark_scaler(
         throughputs.append(
             scaled.compute_throughput(
                 num_intervals=FINAL_THROUGHPUT_INTERVALS,
-                estimate_saa=False,
+                monte_carlo_sampling=False,
             )
         )
     return BenchmarkResult(
@@ -204,7 +204,7 @@ def main() -> None:
                 args.target_throughput,
                 Stage2Algorithm(args.stage_2_algorithm),
             )
-        pred_throughput = scaled_assembly_line.compute_throughput(case=1, estimate_saa=True)
+        pred_throughput = scaled_assembly_line.compute_throughput(case=1, monte_carlo_sampling=True)
         print(f"Assembly line: {target_item}")
         print(f"Target throughput: {args.target_throughput:.4f} batches/s")
         print(f"Predicted throughput: {pred_throughput:.4f} batches/s")
@@ -273,7 +273,7 @@ def run_throughput_comparison() -> None:
                 assembly_line,
                 args.target_throughput,
             )
-        expected_throughput = scaled_assembly_line.compute_throughput(estimate_saa=True, case=args.case)
+        expected_throughput = scaled_assembly_line.compute_throughput(monte_carlo_sampling=True, case=args.case)
 
         with _spinner(f"Simulating {target_item} for {args.duration:g}s"):
             simulated_throughput, _ = Simulation(

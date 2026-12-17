@@ -143,7 +143,7 @@ def illustrate_assembly_line(
 
         if simulated_throughput is None:
             throughput_label = (
-                f"Throughput (theoretical): {graph.compute_throughput(estimate_saa=False):.4f} items/s"
+                f"Throughput (theoretical): {graph.compute_throughput(monte_carlo_sampling=False):.4f} items/s"
             )
         else:
             throughput_label = (

@@ -20,8 +20,8 @@ class Machine:
         return hash(self.id)
 
     @lru_cache()
-    def expected_processing_time(self, estimate_saa: bool = False, num_samples: int = 1000) -> float:
-        if estimate_saa:
+    def expected_processing_time(self, monte_carlo_sampling: bool = False, num_samples: int = 1000) -> float:
+        if monte_carlo_sampling:
             return self.get_processing_time_instances(num_samples).mean().item()
         # Theoretical E[t] of gamma distribution
         return self.alpha / self.beta

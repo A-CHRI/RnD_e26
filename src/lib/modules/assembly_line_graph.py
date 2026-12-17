@@ -27,7 +27,7 @@ class AssemblyLineGraph:
         self,
         x_overwrite: tuple[int, ...] | None = None,
         num_intervals: int = 1000,
-        estimate_saa: bool = False,
+        monte_carlo_sampling: bool = False,
         num_samples: int = 1000,
         case: int = 3,
     ) -> float:
@@ -40,7 +40,7 @@ class AssemblyLineGraph:
             tuple(range(len(self.recipe_machine_pairs))),
             machine_counts,
             num_intervals=num_intervals,
-            estimate_saa=estimate_saa,
+            monte_carlo_sampling=monte_carlo_sampling,
             num_samples=num_samples,
             case=case
         )
@@ -51,7 +51,7 @@ class AssemblyLineGraph:
         indices: tuple[int, ...],
         machine_counts: tuple[int, ...],
         num_intervals: int = 1000,
-        estimate_saa: bool = False,
+        monte_carlo_sampling: bool = False,
         num_samples: int = 1000,
         case: int = 3,
     ) -> float:
@@ -63,7 +63,7 @@ class AssemblyLineGraph:
             for i, count in zip(indices, machine_counts)
         ]
 
-        if estimate_saa:
+        if monte_carlo_sampling:
             task_time_instances = [
                 (params.d_coeff * machine.get_processing_time_instances(num_samples)) / count
                 for (_, machine, params), count in selected
